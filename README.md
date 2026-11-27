@@ -118,8 +118,9 @@ the first time with a setup code the parish priest gives them.
 The parishioner app can run without a server, with every feature, the parish office included, and all data kept
 on the phone. Sign in as each role with the sample logins (PIN 246810), listed on the sign-in screen:
 the parish priest 98430 30001, office staff 98430 30002, an Anbiyam head 98430 20001, and more. One sign-in decides
-what you see; someone on the office team finds "Parish office" under More, with the same pages as the office web
-app. Settings → "Reset the demo data" starts again.
+what you see; the office team goes straight to the parish office (also under More), with the same pages as the office web
+app. St. Antony’s Anbiyam has three families that sign in (20001, 20021, 20022), so a message from its head reaches
+the others. Settings → "Reset the demo data" starts again.
 
 ```bash
 npm run demo -w @parish/mobile -- --web    # in the browser

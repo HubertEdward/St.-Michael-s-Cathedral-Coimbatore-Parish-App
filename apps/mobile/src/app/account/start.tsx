@@ -1,4 +1,4 @@
-import { useAccount, useSignOut } from '@parish/core';
+import { useAccount, useOfficeAccount, useSignOut } from '@parish/core';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -15,6 +15,7 @@ export default function Start() {
   const { t } = useTranslation();
   const theme = useTheme();
   const account = useAccount();
+  const office = useOfficeAccount().data;
   const signOut = useSignOut();
 
   return (
@@ -37,6 +38,9 @@ export default function Start() {
         title={t('account.joinTitle')}
         body={t('account.joinBody')}
       />
+      {office && (
+        <Choice href="/office" icon="briefcase-outline" colors={['#7A5A10', '#C29A3A']} title={t('office.open')} body={t('office.startBody')} />
+      )}
       <View style={styles.signedIn}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           {t('account.signedInAs', { phone: account.data?.phone ?? '' })}

@@ -1,4 +1,5 @@
-import { createAccountSchema, DEMO_PIN, isDemo, signInSchema, useCreateAccount, useSignIn } from '@parish/core';
+import { createAccountSchema, DEMO_PIN, isDemo, officeAccountQuery, signInSchema, useCreateAccount, useSignIn } from '@parish/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -22,6 +23,7 @@ type Mode = 'signIn' | 'create';
 export default function SignIn() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const client = useQueryClient();
   const signIn = useSignIn();
   const createAccount = useCreateAccount();
   const [mode, setMode] = useState<Mode>('signIn');
@@ -48,7 +50,9 @@ export default function SignIn() {
     try {
       if (creating) await createAccount.mutateAsync([{ phone, pin, confirm }]);
       else await signIn.mutateAsync([{ phone, pin }]);
-      router.replace('/account');
+      // The parish priest and office staff go straight to the parish office; everyone else to their family.
+      const office = await client.fetchQuery(officeAccountQuery);
+      router.replace(office ? '/office' : '/account');
     } catch (e) {
       setError(translateError(t, (e as Error).message));
     }

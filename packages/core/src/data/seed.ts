@@ -196,6 +196,8 @@ export function createSeed(now: Date): ParishData {
     family(6, '19 Prakasam Street, Coimbatore', 'removed', 900, {
       removal: { reason: 'movedAway', note: 'Moved to Chennai', on: addDays(today, -30) },
     }),
+    family(7, '31 Raja Street, Coimbatore', 'approved', 350, { anbiyamId: 'anb-1' }),
+    family(8, '5 Big Bazaar Street, Coimbatore', 'approved', 250, { anbiyamId: 'anb-1' }),
   ];
   const member = (
     id: string,
@@ -270,6 +272,9 @@ export function createSeed(now: Date): ParishData {
     member('m-11', 'fam-5', 'Francis D’Souza', 'head', { phone: '+91 98430 20006' }),
     member('m-12', 'fam-5', 'Lourdes D’Souza', 'spouse'),
     member('m-13', 'fam-6', 'Peter Pereira', 'head', { phone: '+91 98430 20007' }),
+    member('m-14', 'fam-7', 'Antony Raj', 'head', { phone: '+91 98430 20021' }),
+    member('m-15', 'fam-7', 'Rita Antony', 'spouse'),
+    member('m-16', 'fam-8', 'Lily Selvaraj', 'head', { phone: '+91 98430 20022' }),
   ];
 
   // Every parish has a pastoral council and a finance council (canons 536 and 537), presided over by
@@ -319,7 +324,7 @@ export function createSeed(now: Date): ParishData {
     anbiyam('anb-1', { en: 'St. Antony’s Anbiyam', ta: 'புனித அந்தோணியார் அன்பியம்' }, 'Raja Street, Big Bazaar Street', [
       officer('o-10', 'head', person('m-1').name, person('m-1')),
       officer('o-11', 'secretary', person('m-2').name, person('m-2')),
-      officer('o-12', 'treasurer', 'Sample: Antony Raj', { phone: '+91 98430 20021' }),
+      officer('o-12', 'treasurer', person('m-14').name, person('m-14')),
     ]),
     anbiyam('anb-2', { en: 'St. Sebastian’s Anbiyam', ta: 'புனித செபஸ்தியார் அன்பியம்' }, 'Oppanakara Street, Variety Hall Road', [
       officer('o-13', 'head', person('m-4').name, person('m-4')),

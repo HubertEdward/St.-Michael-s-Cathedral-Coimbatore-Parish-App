@@ -112,7 +112,9 @@ export const useAskToJoinGroup = () => useChange(queryKeys.messages, api.askToJo
 export const useAnswerJoinRequest = () => useChange(queryKeys.messages, api.answerJoinRequest, queryKeys.groups);
 
 // The office app's sign-in and team.
-export const useOfficeAccount = () => useQuery({ queryKey: [...queryKeys.office, 'me'], queryFn: api.getOfficeAccount });
+/** The signed-in office user, or null; also fetched straight after signing in, to open the office for them. */
+export const officeAccountQuery = { queryKey: [...queryKeys.office, 'me'], queryFn: () => api.getOfficeAccount() };
+export const useOfficeAccount = () => useQuery(officeAccountQuery);
 export const useOfficeUsers = () => useQuery({ queryKey: [...queryKeys.office, 'team'], queryFn: api.listOfficeUsers });
 export const useOfficeSignIn = () => useAccountChange(api.officeSignIn);
 export const useOfficeSetUp = () => useAccountChange(api.officeSetUp);
