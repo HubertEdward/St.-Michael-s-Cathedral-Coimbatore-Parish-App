@@ -13,6 +13,7 @@ import { NextMassCard } from '@/components/home/NextMassCard';
 import { QuickActions } from '@/components/home/QuickActions';
 import { SupportBanner } from '@/components/home/SupportBanner';
 import { StoryRow } from '@/components/stories/StoryRow';
+import { useRefreshOnFocus } from '@/components/useRefreshOnFocus';
 import { useNow } from '@/hooks';
 import { useLocalized } from '@/i18n';
 
@@ -24,6 +25,7 @@ export default function Home() {
   const announcements = useAnnouncements();
   const events = useEvents();
   const mine = useMySubscriptions();
+  useRefreshOnFocus(mine.refetch);
   const giving = mine.data?.find((s) => s.status !== 'cancelled');
   // In the evening the lit-up church leads; by day, the photos in the profile's order.
   const photos = churchPhotos.map((p) => p.source);

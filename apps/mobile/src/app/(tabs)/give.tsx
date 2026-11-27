@@ -8,6 +8,7 @@ import { ParallaxScreen } from '@/components/design/ParallaxScreen';
 import { AutoPaySheet } from '@/components/give/AutoPaySheet';
 import { ManageSubscription } from '@/components/give/ManageSubscription';
 import { SetupForm, useSummary } from '@/components/give/SetupForm';
+import { useRefreshOnFocus } from '@/components/useRefreshOnFocus';
 import { useLanguage } from '@/i18n';
 
 /** Monthly offering by UPI AutoPay: set one up, or manage the one you have. No money moves in the preview. */
@@ -16,6 +17,7 @@ export default function Give() {
   const language = useLanguage();
   const summary = useSummary();
   const mine = useMySubscriptions();
+  useRefreshOnFocus(mine.refetch);
   const start = useStartSubscription();
   // The sheet lives here, not in the form, so its "thank you" step survives the form giving way to the card.
   const [pending, setPending] = useState<SubscriptionInput | null>(null);

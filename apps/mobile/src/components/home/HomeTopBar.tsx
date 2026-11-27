@@ -5,6 +5,7 @@ import { Icon, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { Tap } from '@/components/design/Tap';
+import { useRefreshOnFocus } from '@/components/useRefreshOnFocus';
 import { gold, maxTextScale } from '@/components/design/tokens';
 import { languageNames, languages, useLanguage, useLanguageState } from '@/i18n';
 
@@ -14,7 +15,9 @@ export function HomeTopBar() {
   const language = useLanguage();
   const { choose } = useLanguageState();
   // Null until the person is in the parish; then the bell shows, with the number of new messages.
-  const messages = useMyMessages().data;
+  const mine = useMyMessages();
+  useRefreshOnFocus(mine.refetch);
+  const messages = mine.data;
   const unread = messages?.unread ?? 0;
   const inParish = messages != null;
   const { minutes } = parishClock();
