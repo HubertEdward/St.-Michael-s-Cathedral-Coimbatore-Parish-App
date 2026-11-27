@@ -310,6 +310,17 @@ const en = {
     aboutText: 'Phase 1 preview of the {{name}} parish app. Content is being confirmed by the parish office.',
     version: 'Version {{version}}',
     privacy: 'Privacy',
+    demoTitle: 'Demo data on this phone',
+    demoBody: 'This is a demo build: everything is kept on this phone, and every role has a sample login. Resetting brings back the sample families, groups, requests and messages, and signs you out.',
+    demoReset: 'Reset the demo data',
+    demoDone: 'The demo data is back to the start.',
+  },
+  office: {
+    title: 'For the parish office',
+    open: 'Parish office',
+    onlyTeam: 'The parish office is for the parish priest and the office staff. Sign in with a number on the office team.',
+    back: 'Back to the parish app',
+    demoBadge: 'Demo data on this phone',
   },
   // The privacy promise in plain words. The full policy is docs/PRIVACY-POLICY.md: keep the two saying the same thing.
   privacy: {
@@ -416,6 +427,8 @@ const en = {
     setNewPin: 'Set new PIN',
     preview:
       'Preview: sign in with 98430 20001 and PIN {{pin}} to see an approved family (Joseph Antony’s family), or create an account with any other number. In the office app, Families → Family directory → Reset PIN gives a reset code.',
+    demoRoles:
+      'Demo: every number uses PIN {{pin}}. Parish priest 98430 30001 · Office staff 98430 30002 · Joseph Antony, head of St. Antony’s Anbiyam and prayer group coordinator, 98430 20001 · Mary Joseph, Anbiyam secretary, 98430 20002 · Xavier Raj, another family, 98430 20003 · A family waiting for approval 98430 20010 · A family that left the parish 98430 20007. Or create an account with any other number.',
     startTitle: 'Your family in the parish',
     startBody: 'Each family has one account. Ask the parish priest to take your family into the parish, or join your family if it is already registered.',
     registerTitle: 'Ask to join the parish',

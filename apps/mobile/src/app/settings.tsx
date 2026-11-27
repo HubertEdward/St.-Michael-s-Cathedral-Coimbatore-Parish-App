@@ -1,7 +1,8 @@
-import { parish, type Language } from '@parish/core';
+import { isDemo, parish, useResetDemo, type Language } from '@parish/core';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Button, Card, SegmentedButtons, Text } from 'react-native-paper';
+import { useState } from 'react';
+import { Button, Card, SegmentedButtons, Snackbar, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
@@ -12,6 +13,8 @@ export default function Settings() {
   const text = useLocalized();
   const language = useLanguage();
   const { choose } = useLanguageState();
+  const reset = useResetDemo();
+  const [resetDone, setResetDone] = useState(false);
 
   return (
     <Screen>
@@ -35,6 +38,22 @@ export default function Settings() {
       <Button mode="outlined" icon="shield-account-outline" onPress={() => router.push('/privacy')}>
         {t('settings.privacy')}
       </Button>
+      {isDemo() && (
+        <Card mode="outlined">
+          <Card.Title title={t('settings.demoTitle')} titleVariant="titleMedium" />
+          <Card.Content>
+            <Text variant="bodyMedium">{t('settings.demoBody')}</Text>
+          </Card.Content>
+          <Card.Actions>
+            <Button icon="restore" loading={reset.isPending} labelStyle={{ flexShrink: 1 }} onPress={() => reset.mutate(undefined, { onSuccess: () => setResetDone(true) })}>
+              {t('settings.demoReset')}
+            </Button>
+          </Card.Actions>
+        </Card>
+      )}
+      <Snackbar visible={resetDone} onDismiss={() => setResetDone(false)} duration={3000}>
+        {t('settings.demoDone')}
+      </Snackbar>
     </Screen>
   );
 }

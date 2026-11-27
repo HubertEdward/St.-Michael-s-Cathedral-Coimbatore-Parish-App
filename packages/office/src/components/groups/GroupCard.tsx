@@ -3,8 +3,8 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Avatar, Button, Card, HelperText, IconButton, List, Text, useTheme } from 'react-native-paper';
 
-import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { errorText } from '@/components/errors';
+import { ConfirmDialog } from '../ConfirmDialog';
+import { errorText } from '../errors';
 
 import { dayMonthYear, roleLabel, seatLabel } from './labels';
 import { OfficeMessages } from './OfficeMessages';

@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, IconButton, List, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
 
-import { FormDialog } from '@/components/FormDialog';
-import { errorText } from '@/components/errors';
+import { FormDialog } from '../FormDialog';
+import { errorText } from '../errors';
 
 import { roleLabel } from './labels';
 

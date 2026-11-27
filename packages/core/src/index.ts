@@ -11,5 +11,6 @@ export * from './content/prayers';
 export * from './data/api';
 export * from './data/hooks';
 export { connectBackend } from './data/backend';
+export { chooseDemoData, isDemo } from './data/source';
 export { DEMO_PIN, OFFICE_DEMO_PHONES } from './data/seed';
 export * from './tamil';

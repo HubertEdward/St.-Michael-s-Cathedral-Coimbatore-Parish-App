@@ -1,4 +1,4 @@
-import { churchPhotos, parish } from '@parish/core';
+import { churchPhotos, parish, useOfficeAccount } from '@parish/core';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Href } from 'expo-router';
@@ -30,7 +30,10 @@ const greenTile = ['#1F5A4A', '#3E9479'] as const;
 /** Everything else, as a parish card and a grid of colourful tiles. */
 export default function More() {
   const { t } = useTranslation();
+  // The parish priest and the office staff also run the parish office from here.
+  const office = useOfficeAccount().data;
   const sections: { title: string; items: Item[] }[] = [
+    ...(office ? [{ title: t('office.title'), items: [{ label: t('office.open'), icon: 'office-building-cog', href: '/office' as Href, colors: crimsonTile }] }] : []),
     {
       title: t('more.parish'),
       items: [

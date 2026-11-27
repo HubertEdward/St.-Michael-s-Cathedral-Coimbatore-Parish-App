@@ -11,7 +11,7 @@ import {
 import { View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
-import { dayMonthYear } from '@/components/groups/labels';
+import { dayMonthYear } from '../groups/labels';
 
 const educationLabel: Record<EducationLevel, string> = {
   none: 'No schooling',

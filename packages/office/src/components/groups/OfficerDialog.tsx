@@ -14,9 +14,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 import { Chip, List, Searchbar, Text, useTheme } from 'react-native-paper';
 
-import { Choice } from '@/components/Choice';
-import { FormDialog } from '@/components/FormDialog';
-import { FormField } from '@/components/FormField';
+import { Choice } from '../Choice';
+import { FormDialog } from '../FormDialog';
+import { FormField } from '../FormField';
 
 import { roleLabel, seatLabel } from './labels';
 

@@ -4,9 +4,9 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
-import { Choice } from '@/components/Choice';
-import { FormDialog } from '@/components/FormDialog';
-import { FormField } from '@/components/FormField';
+import { Choice } from '../Choice';
+import { FormDialog } from '../FormDialog';
+import { FormField } from '../FormField';
 
 import { kindLabel } from './labels';
 

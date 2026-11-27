@@ -51,10 +51,6 @@ export interface ParishData {
   settings: ParishSettings;
   /** The office team: the parish priest and the office staff he adds. */
   officeUsers: OfficeUser[];
-  /** The PINs the office team chose, by phone number. Preview only, like `logins`. */
-  officeLogins: { phone: string; pin: string }[];
-  /** The id of the office team member signed in to the office app; null when signed out. */
-  officeAccount: string | null;
 }
 
 function nextWeekday(from: string, day: Weekday): string {
@@ -379,7 +375,8 @@ export function createSeed(now: Date): ParishData {
     { id: 'office-priest', name: priest, phone: OFFICE_DEMO_PHONES.priest, role: 'priest' },
     { id: 'office-staff', name: 'Sample: Teresa Mary (office)', phone: OFFICE_DEMO_PHONES.staff, role: 'staff' },
   ];
-  const officeLogins = officeUsers.map((u) => ({ phone: u.phone, pin: DEMO_PIN }));
+  // One sign-in for all: the office team signs in like everyone else.
+  logins.push(...officeUsers.map((u) => ({ phone: u.phone, pin: DEMO_PIN })));
 
   return {
     services,
@@ -400,8 +397,6 @@ export function createSeed(now: Date): ParishData {
     mine: [],
     settings: { intentionCutoffMinutes: 60 },
     officeUsers,
-    officeLogins,
-    officeAccount: null,
   };
 }
 

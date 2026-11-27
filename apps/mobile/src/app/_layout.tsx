@@ -1,6 +1,6 @@
 import { CormorantGaramond_700Bold } from '@expo-google-fonts/cormorant-garamond';
 import { NotoSerifTamil_600SemiBold } from '@expo-google-fonts/noto-serif-tamil';
-import { connectBackend } from '@parish/core';
+import { chooseDemoData, connectBackend } from '@parish/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider, usePathname } from 'expo-router';
@@ -16,10 +16,15 @@ import { darkTheme, lightTheme, navigationTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-// The backend's address and publishable key come from .env.local (see README, "Backend").
-const backend = connectBackend({ url: process.env.EXPO_PUBLIC_SUPABASE_URL, publishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, app: 'parishioner' });
-// On a phone the sign-in is kept fresh only while the app is open, as Supabase advises.
-AppState.addEventListener('change', (state) => (state === 'active' ? backend.auth.startAutoRefresh() : backend.auth.stopAutoRefresh()));
+// A demo build (EXPO_PUBLIC_DATA_SOURCE=demo) keeps everything on this phone, with sample logins for every role;
+// otherwise the app uses the parish's backend, whose address and key come from .env.local (see README).
+if (process.env.EXPO_PUBLIC_DATA_SOURCE === 'demo') {
+  chooseDemoData();
+} else {
+  const backend = connectBackend({ url: process.env.EXPO_PUBLIC_SUPABASE_URL, publishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, app: 'parishioner' });
+  // On a phone the sign-in is kept fresh only while the app is open, as Supabase advises.
+  AppState.addEventListener('change', (state) => (state === 'active' ? backend.auth.startAutoRefresh() : backend.auth.stopAutoRefresh()));
+}
 
 const queryClient = new QueryClient();
 
@@ -68,6 +73,7 @@ function RootStack() {
           <Stack.Screen name="sacraments/index" options={{ title: t('more.sacraments') }} />
           <Stack.Screen name="sacraments/[id]" options={{ title: '' }} />
           <Stack.Screen name="prayers/[id]" options={{ title: '' }} />
+          <Stack.Screen name="office" options={{ headerShown: false }} />
           <Stack.Screen name="songs/index" options={{ title: t('songs.title') }} />
           <Stack.Screen name="songs/[id]" options={{ title: '' }} />
           <Stack.Screen name="announcement/[id]" options={{ title: t('news.announcements') }} />

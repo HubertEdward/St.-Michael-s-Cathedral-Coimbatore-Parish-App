@@ -1,7 +1,7 @@
 // TanStack Query bindings for api.ts. Mutations refresh the lists they touch.
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 
-import * as api from './api';
+import { api, resetDemo } from './source';
 
 export const queryKeys = {
   services: ['services'],
@@ -120,3 +120,9 @@ export const useOfficeSignOut = () => useAccountChange(api.officeSignOut);
 export const useAddOfficeUser = () => useChange(queryKeys.office, api.addOfficeUser);
 export const useIssueOfficeCode = () => useChange(queryKeys.office, api.issueOfficeCode);
 export const useRemoveOfficeUser = () => useChange(queryKeys.office, api.removeOfficeUser);
+
+/** Demo builds only: back to the sample data, refetched everywhere. */
+export function useResetDemo() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: resetDemo, onSuccess: () => client.invalidateQueries() });
+}

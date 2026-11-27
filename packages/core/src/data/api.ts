@@ -133,7 +133,9 @@ export async function saveService(input: ServiceInput, id?: string): Promise<Ser
   return rows.service(saved);
 }
 
-export const deleteService = async (id: string) => void (await run(table('services').delete().eq('id', id)));
+export const deleteService = async (id: string): Promise<void> => {
+  await run(table('services').delete().eq('id', id));
+};
 
 // Announcements and events ---------------------------------------------------------------------------------------
 
@@ -156,7 +158,9 @@ export async function saveAnnouncement(input: AnnouncementInput, id?: string): P
   return rows.announcement(saved);
 }
 
-export const deleteAnnouncement = async (id: string) => void (await run(table('announcements').delete().eq('id', id)));
+export const deleteAnnouncement = async (id: string): Promise<void> => {
+  await run(table('announcements').delete().eq('id', id));
+};
 
 export const listEvents = async (): Promise<ParishEvent[]> =>
   (await run(table('events').select('*').eq('parish_id', p()).order('starts_at'))).map(rows.parishEvent);
@@ -181,7 +185,9 @@ export async function saveEvent(input: EventInput, id?: string): Promise<ParishE
   return rows.parishEvent(saved);
 }
 
-export const deleteEvent = async (id: string) => void (await run(table('events').delete().eq('id', id)));
+export const deleteEvent = async (id: string): Promise<void> => {
+  await run(table('events').delete().eq('id', id));
+};
 
 // Settings -------------------------------------------------------------------------------------------------------
 
@@ -220,7 +226,9 @@ export async function listMyIntentions(): Promise<MassIntention[]> {
   return (await run(table('intentions').select('*').eq('requester_id', me).order('created_at', { ascending: false }))).map(rows.intention);
 }
 
-export const setIntentionStatus = async (id: string, status: RequestStatus) => void (await run(table('intentions').update({ status }).eq('id', id)));
+export const setIntentionStatus = async (id: string, status: RequestStatus): Promise<void> => {
+  await run(table('intentions').update({ status }).eq('id', id));
+};
 
 // Certificate requests -----------------------------------------------------------------------------------------------
 
@@ -242,8 +250,9 @@ export async function listMyCertificateRequests(): Promise<CertificateRequest[]>
   );
 }
 
-export const updateCertificateRequest = async (id: string, status: RequestStatus, officeNote?: string) =>
-  void (await run(table('certificate_requests').update({ status, office_note: officeNote || null }).eq('id', id)));
+export const updateCertificateRequest = async (id: string, status: RequestStatus, officeNote?: string): Promise<void> => {
+  await run(table('certificate_requests').update({ status, office_note: officeNote || null }).eq('id', id));
+};
 
 // Ministry rosters ---------------------------------------------------------------------------------------------------
 
@@ -255,7 +264,9 @@ export async function saveRosterEntry(input: RosterInput): Promise<RosterEntry> 
   return rows.rosterEntry(await run(table('roster_entries').insert(row).select().single()));
 }
 
-export const deleteRosterEntry = async (id: string) => void (await run(table('roster_entries').delete().eq('id', id)));
+export const deleteRosterEntry = async (id: string): Promise<void> => {
+  await run(table('roster_entries').delete().eq('id', id));
+};
 
 // Monthly offerings (no money moves yet) ---------------------------------------------------------------------------------
 
@@ -276,11 +287,13 @@ export async function startSubscription(input: SubscriptionInput): Promise<Subsc
 }
 
 /** The person who set it up pauses, resumes or cancels their monthly offering. */
-export const setSubscriptionStatus = async (id: string, status: SubscriptionStatus) =>
-  void (await rpc('change_my_subscription', { p_id: id, p_status: status, p_amount: null }));
+export const setSubscriptionStatus = async (id: string, status: SubscriptionStatus): Promise<void> => {
+  await rpc('change_my_subscription', { p_id: id, p_status: status, p_amount: null });
+};
 
-export const changeSubscriptionAmount = async (id: string, amount: number) =>
-  void (await rpc('change_my_subscription', { p_id: id, p_status: null, p_amount: subscriptionAmountSchema.parse(amount) }));
+export const changeSubscriptionAmount = async (id: string, amount: number): Promise<void> => {
+  await rpc('change_my_subscription', { p_id: id, p_status: null, p_amount: subscriptionAmountSchema.parse(amount) });
+};
 
 // Signing in --------------------------------------------------------------------------------------------------------------
 
@@ -345,7 +358,9 @@ export async function issuePinReset(phone: string): Promise<{ code: string; expi
   return { code: issued.code, expiresAt: new Date(issued.expires_at).toISOString() };
 }
 
-export const signOut = async () => void (await db().auth.signOut());
+export const signOut = async (): Promise<void> => {
+  await db().auth.signOut();
+};
 
 // The parish office app's sign-in and team. Thrown codes: 'wrongPin', 'noAccount' (not on the office team),
 // 'resetCodeInvalid', 'notPriest', 'officeUserExists', 'cannotRemoveSelf'.
@@ -408,7 +423,9 @@ export async function issueOfficeCode(id: string): Promise<SetupCode> {
   return { code: issued.code, expiresAt: new Date(issued.expires_at).toISOString() };
 }
 
-export const removeOfficeUser = async (id: string) => void (await rpc('remove_office_user', { p_office_user: id }));
+export const removeOfficeUser = async (id: string): Promise<void> => {
+  await rpc('remove_office_user', { p_office_user: id });
+};
 
 // Families and members. Thrown codes: 'notSignedIn', 'alreadyInFamily', 'familyNotFound'.
 
@@ -454,7 +471,9 @@ export async function getMyFamily(): Promise<{ family: FamilyWithMembers; me: Fa
 }
 
 /** A member of a family the parish priest removed asks for it to be taken back into the parish. */
-export const askToRejoinParish = async () => void (await rpc('ask_to_rejoin_parish', { p_parish: p() }));
+export const askToRejoinParish = async (): Promise<void> => {
+  await rpc('ask_to_rejoin_parish', { p_parish: p() });
+};
 
 /** Registers a new family, with the signed-in person as its head and the members they list; the office approves it. */
 export async function registerFamily(input: FamilyInput) {
@@ -491,13 +510,18 @@ export async function updateFamilyMember(id: string, input: MemberInput): Promis
 export const listFamilies = async (): Promise<FamilyWithMembers[]> => (await rpc<Row[]>('list_families', { p_parish: p() })).map(familyWithMembers);
 
 /** Approving or declining a family does the same for everyone waiting in it. */
-export const setFamilyStatus = async (id: string, status: MembershipStatus) => void (await rpc('set_family_status', { p_family: id, p_status: status }));
+export const setFamilyStatus = async (id: string, status: MembershipStatus): Promise<void> => {
+  await rpc('set_family_status', { p_family: id, p_status: status });
+};
 
-export const setMemberStatus = async (id: string, status: MembershipStatus) => void (await run(table('family_members').update({ status }).eq('id', id)));
+export const setMemberStatus = async (id: string, status: MembershipStatus): Promise<void> => {
+  await run(table('family_members').update({ status }).eq('id', id));
+};
 
 /** Places a family in its Anbiyam, moves it to another, or (with null) takes it out; its members give up their posts in the one it leaves. */
-export const setFamilyAnbiyam = async (familyId: string, anbiyamId: string | null) =>
-  void (await rpc('set_family_anbiyam', { p_family: familyId, p_anbiyam: anbiyamId }));
+export const setFamilyAnbiyam = async (familyId: string, anbiyamId: string | null): Promise<void> => {
+  await rpc('set_family_anbiyam', { p_family: familyId, p_anbiyam: anbiyamId });
+};
 
 /** The parish priest removes a family that has left the parish. */
 export async function removeFamily(familyId: string, input: RemovalInput) {
@@ -540,7 +564,9 @@ export async function saveGroup(input: GroupInput, id?: string): Promise<ParishG
   return rows.group(saved);
 }
 
-export const deleteGroup = async (id: string) => void (await run(table('groups').delete().eq('id', id)));
+export const deleteGroup = async (id: string): Promise<void> => {
+  await run(table('groups').delete().eq('id', id));
+};
 
 /** Gives someone a post in a group. Every post but "member" has one holder, who is replaced. */
 export async function addOfficer(groupId: string, input: OfficerInput): Promise<Officer> {
@@ -548,7 +574,9 @@ export async function addOfficer(groupId: string, input: OfficerInput): Promise<
   return rows.officer(await rpc<Row>('add_officer', { p_group: groupId, p_officer: rows.toRow(parsed) }));
 }
 
-export const removeOfficer = async (_groupId: string, officerId: string) => void (await run(table('officers').delete().eq('id', officerId)));
+export const removeOfficer = async (_groupId: string, officerId: string): Promise<void> => {
+  await run(table('officers').delete().eq('id', officerId));
+};
 
 /** Messages from every group the signed-in person belongs to, newest first, and how many are new. Null when not in the parish. */
 export async function getMyMessages(): Promise<{ messages: GroupMessage[]; unread: number; lastRead: string } | null> {
@@ -558,7 +586,9 @@ export async function getMyMessages(): Promise<{ messages: GroupMessage[]; unrea
   return { messages: mine.messages.map(rows.groupMessage), unread: mine.unread, lastRead: mine.last_read ? new Date(mine.last_read).toISOString() : '' };
 }
 
-export const markMessagesRead = async () => void (await rpc('mark_messages_read', { p_parish: p() }));
+export const markMessagesRead = async (): Promise<void> => {
+  await rpc('mark_messages_read', { p_parish: p() });
+};
 
 /**
  * What the signed-in person can do in a group: read its messages (members), send messages and answer
@@ -603,11 +633,16 @@ export async function sendOfficeMessage(groupId: string, input: GroupPostInput):
 export const listGroupMessages = async (groupId: string): Promise<GroupMessage[]> =>
   (await run(table('group_messages').select('*').eq('group_id', groupId).order('sent_at', { ascending: false }))).map(rows.groupMessage);
 
-export const deleteMessage = async (id: string) => void (await run(table('group_messages').delete().eq('id', id)));
+export const deleteMessage = async (id: string): Promise<void> => {
+  await run(table('group_messages').delete().eq('id', id));
+};
 
 /** Asks to join a ministry, association or faith formation group; its office-bearers approve. */
-export const askToJoinGroup = async (groupId: string) => void (await rpc('ask_to_join_group', { p_group: groupId }));
+export const askToJoinGroup = async (groupId: string): Promise<void> => {
+  await rpc('ask_to_join_group', { p_group: groupId });
+};
 
 /** An office-bearer (or the office) approves or declines a request to join. */
-export const answerJoinRequest = async (groupId: string, officerId: string, approve: boolean) =>
-  void (await rpc('answer_join_request', { p_group: groupId, p_officer: officerId, p_approve: approve }));
+export const answerJoinRequest = async (groupId: string, officerId: string, approve: boolean): Promise<void> => {
+  await rpc('answer_join_request', { p_group: groupId, p_officer: officerId, p_approve: approve });
+};

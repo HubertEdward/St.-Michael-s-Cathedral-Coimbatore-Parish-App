@@ -1,4 +1,4 @@
-import { createAccountSchema, DEMO_PIN, signInSchema, useCreateAccount, useSignIn } from '@parish/core';
+import { createAccountSchema, DEMO_PIN, isDemo, signInSchema, useCreateAccount, useSignIn } from '@parish/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -97,7 +97,7 @@ export default function SignIn() {
         {!creating && <Button onPress={() => router.push('/account/forgot-pin')}>{t('account.forgotPin')}</Button>}
       </View>
 
-      <Notice text={t('account.preview', { pin: DEMO_PIN })} icon="flask-outline" />
+      <Notice text={t(isDemo() ? 'account.demoRoles' : 'account.preview', { pin: DEMO_PIN })} icon="flask-outline" />
     </Screen>
   );
 }

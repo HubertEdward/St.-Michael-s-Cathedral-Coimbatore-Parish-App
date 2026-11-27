@@ -1,0 +1,22 @@
+{
+  "name": "@parish/office",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.3",
+    "@parish/core": "*",
+    "expo-router": "~57.0.30",
+    "react-hook-form": "^7.91.0",
+    "react-native-paper": "^5.15.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~6.0.3"
+  }
+}

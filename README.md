@@ -26,6 +26,7 @@ The analysis, decisions and the full development plan are in the project documen
 ```
 apps/mobile      Parishioner app (Expo Router, React Native Paper, i18next)
 apps/admin       Parish office web app (Expo Router web, React Native Paper)
+packages/office  The parish office's screens, used by both apps
 packages/core    Shared: types, the ParishProfile type, schedule logic, validation (zod),
                  data functions and TanStack Query hooks, Material 3 theme, prayers
 parishes/        One folder per parish, plus shared/ content a parish can reuse
@@ -76,6 +77,9 @@ npm run backend:reset     # rebuilds the database from supabase/migrations (then
 npm run backend:stop
 ```
 
+After Docker Desktop restarts, the PIN function sometimes does not come back: if a PIN reset or setup code fails, run
+`npm run backend:stop` and then `npm run backend:start` (the data stays).
+
 `backend:env` points the parishioner app at this computer's Wi-Fi address, so a phone on the same Wi-Fi can use
 it; run it again if the address changes, and restart the app. Each app reads `EXPO_PUBLIC_SUPABASE_URL` and
 `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from its `.env.local` (not committed).
@@ -108,6 +112,25 @@ songbook moves to the central database, `npm run backend:songs` loads the same f
 With the samples loaded, the office app's parish priest is 98430 30001 and the office staff member is 98430 30002;
 the parishioner app's approved family is 98430 20001. All use PIN 246810. New members of the office team sign in
 the first time with a setup code the parish priest gives them.
+
+## Demo build: everything on one phone
+
+The parishioner app can run without a server, with every feature, the parish office included, and all data kept
+on the phone. Sign in as each role with the sample logins (PIN 246810), listed on the sign-in screen:
+the parish priest 98430 30001, office staff 98430 30002, an Anbiyam head 98430 20001, and more. One sign-in decides
+what you see; someone on the office team finds "Parish office" under More, with the same pages as the office web
+app. Settings → "Reset the demo data" starts again.
+
+```bash
+npm run demo -w @parish/mobile -- --web    # in the browser
+```
+
+For a demo APK, set `EXPO_PUBLIC_DATA_SOURCE=demo` in the window where you run the Android build
+(`set EXPO_PUBLIC_DATA_SOURCE=demo` in Command Prompt). Without it, the app uses the backend.
+
+The office screens live in `packages/office`, shared by the office web app (at the site's root) and the
+parishioner app (under `/office`). The demo's rules are in `packages/core/src/data/demoApi.ts`; `source.ts`
+checks that it offers exactly what the backend's `api.ts` offers.
 
 ## Clickable demo
 
