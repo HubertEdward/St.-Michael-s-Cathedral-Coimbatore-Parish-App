@@ -5,13 +5,14 @@ import { Icon, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { Display } from '@/components/design/Display';
-import { crimson, gold, radius } from '@/components/design/tokens';
+import { gold, radius, useBrandGradient } from '@/components/design/tokens';
 import { useLanguage } from '@/i18n';
 
 import { purposeIcons } from './PurposePicker';
 
 /** The monthly offering drawn like a card in a wallet. */
 export function SubscriptionCard({ subscription }: { subscription: Subscription }) {
+  const brand = useBrandGradient();
   const { t } = useTranslation();
   const language = useLanguage();
   const today = parishClock().date;
@@ -20,7 +21,7 @@ export function SubscriptionCard({ subscription }: { subscription: Subscription 
 
   return (
     <View style={styles.card}>
-      <LinearGradient colors={crimson} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.watermark}>
         <Icon source={purposeIcons[subscription.purpose]} size={180} color="rgba(255,255,255,0.06)" />
       </View>

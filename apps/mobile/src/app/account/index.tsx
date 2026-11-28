@@ -13,7 +13,7 @@ import { Eyebrow } from '@/components/design/Eyebrow';
 import { GradientButton } from '@/components/design/GradientButton';
 import { Panel } from '@/components/design/Panel';
 import { Tap } from '@/components/design/Tap';
-import { crimson, gold, radius } from '@/components/design/tokens';
+import { gold, radius, useBrandGradient } from '@/components/design/tokens';
 import { MembershipPill } from '@/components/family/MembershipPill';
 import { studyClassLabel } from '@/components/family/MemberDetailsFields';
 import { OfficerRow, longDate } from '@/components/groups/OfficerRow';
@@ -25,6 +25,7 @@ const avatarColors = ['#7A1626', '#1E3A66', '#7A5A10', '#1F5A4A', '#5B2A86'];
 export default function MyFamily() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const brand = useBrandGradient();
   const account = useAccount();
   const mine = useMyFamily();
   const signOut = useSignOut();
@@ -47,7 +48,7 @@ export default function MyFamily() {
   return (
     <Screen>
       <View style={styles.card}>
-        <LinearGradient colors={crimson} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={styles.watermark}>
           <Icon source="home-heart" size={170} color="rgba(255,255,255,0.06)" />
         </View>

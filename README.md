@@ -185,6 +185,8 @@ its own name and package id before the first store upload, because a package id 
 2. In `index.ts`, set `id` to the folder name and replace every fact: name, place, diocese, languages, time zone,
    contacts, feast, clergy, history, ministries, timetable and colours. Reuse `shared/sacraments.ts` or give the
    parish its own guidance. TypeScript checks the result against `ParishProfile` (`npm run typecheck`).
+   `features.giving` turns monthly offerings on or off: when off, nothing in the app or the office takes money
+   (St. Michael's has it off, at the parish priest's request).
 3. In `build.json`, set the app names, slugs, schemes, a new bundle identifier and the brand colour.
 4. Replace the images in `assets/` (icon, adaptive icon, splash icon, favicon).
 5. Add `<new-id>-preview` and `<new-id>-production` profiles to `apps/mobile/eas.json`.

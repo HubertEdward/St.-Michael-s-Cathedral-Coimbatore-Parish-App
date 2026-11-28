@@ -18,10 +18,11 @@ import { Display } from './Display';
 import { Eyebrow } from './Eyebrow';
 import { TAB_BAR_SPACE } from './FloatingTabBar';
 import { KenBurns } from './KenBurns';
-import { crimson, gold, photoScrim } from './tokens';
+import { TOP_ACTIONS_WIDTH } from '../TopActions';
+import { gold, photoScrim, useBrandGradient } from './tokens';
 
 interface Props {
-  /** Bundled pictures; several crossfade with a slow zoom. Without any, the header is the crimson gradient. */
+  /** Bundled pictures; several crossfade with a slow zoom. Without any, the header is the parish's gradient. */
   images?: number[];
   /** Which part of the pictures stays in view, as CSS object-position. */
   imagePosition?: ImageContentPosition;
@@ -45,7 +46,7 @@ const FLOAT_OVER = 72;
 
 /**
  * A page that opens on a full-bleed picture. The picture drifts slower than the page as you
- * scroll, the title fades with it, and a slim crimson bar with the title takes over at the top.
+ * scroll, the title fades with it, and a slim bar in the parish's colour with the title takes over at the top.
  */
 export function ParallaxScreen({
   images = [],
@@ -61,6 +62,7 @@ export function ParallaxScreen({
   onRefresh,
 }: Props) {
   const theme = useTheme();
+  const brand = useBrandGradient();
   const insets = useSafeAreaInsets();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => scrollY.set(event.contentOffset.y));
@@ -97,7 +99,7 @@ export function ParallaxScreen({
             {images.length > 0 ? (
               <KenBurns images={images} position={imagePosition} dotsBottom={floating ? FLOAT_OVER + 16 : 44} />
             ) : (
-              <LinearGradient colors={crimson} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             )}
           </Animated.View>
           <LinearGradient pointerEvents="none" colors={photoScrim} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
@@ -130,7 +132,7 @@ export function ParallaxScreen({
       </Animated.ScrollView>
 
       <Animated.View pointerEvents="none" style={[styles.bar, { paddingTop: insets.top, height: insets.top + BAR }, barStyle]}>
-        <LinearGradient colors={crimson} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
         <Display size={22} color="#FFFFFF" numberOfLines={1} style={[styles.barTitle, back && styles.barTitleBack]}>
           {title}
         </Display>
@@ -140,7 +142,7 @@ export function ParallaxScreen({
         <IconButton
           icon="arrow-left"
           iconColor="#FFFFFF"
-          containerColor="rgba(15,4,6,0.45)"
+          containerColor="rgba(8,10,18,0.45)"
           accessibilityLabel="Back"
           onPress={() => router.back()}
           style={[styles.back, { top: insets.top + 4 }]}
@@ -164,7 +166,8 @@ const styles = StyleSheet.create({
   sheetUnder: { marginTop: 0, paddingTop: 18 },
   inner: { width: '100%', maxWidth: 720, gap: 18 },
   bar: { position: 'absolute', left: 0, right: 0, top: 0, justifyContent: 'center' },
-  barTitle: { paddingHorizontal: 20 },
+  // The bell and profile buttons sit over the right end of the bar.
+  barTitle: { paddingLeft: 20, paddingRight: TOP_ACTIONS_WIDTH + 16 },
   barTitleBack: { paddingLeft: 60 },
   back: { position: 'absolute', left: 8, margin: 0 },
 });

@@ -65,6 +65,7 @@ function RootStack() {
         <Stack.Protected guard={chosen}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="about" options={{ headerShown: false }} />
+          <Stack.Screen name="give" options={{ headerShown: false }} />
           <Stack.Screen name="contact" options={{ title: t('more.contact') }} />
           <Stack.Screen name="groups/index" options={{ title: t('more.ministries') }} />
           <Stack.Screen name="groups/[id]" options={{ title: '' }} />
@@ -74,7 +75,6 @@ function RootStack() {
           <Stack.Screen name="sacraments/[id]" options={{ title: '' }} />
           <Stack.Screen name="prayers/[id]" options={{ title: '' }} />
           <Stack.Screen name="office" options={{ headerShown: false }} />
-          <Stack.Screen name="songs/index" options={{ title: t('songs.title') }} />
           <Stack.Screen name="songs/[id]" options={{ title: '' }} />
           <Stack.Screen name="announcement/[id]" options={{ title: t('news.announcements') }} />
           <Stack.Screen name="event/[id]" options={{ title: t('news.events') }} />

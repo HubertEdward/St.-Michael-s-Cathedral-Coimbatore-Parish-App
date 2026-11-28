@@ -4,6 +4,7 @@ import {
   givingPurposes,
   monthlyTotal,
   nextDebitOn,
+  parish,
   parishClock,
   pastDebits,
   useSubscriptions,
@@ -28,6 +29,10 @@ type Filter = 'current' | 'all';
 
 /** Monthly offerings by UPI AutoPay: who gives, how much, for what, and what the month brings in. */
 export default function Subscriptions() {
+  return parish.features.giving ? <SubscriptionsPage /> : <Page title="Monthly offerings" description="Giving is turned off for this parish: offerings are made at the parish office, not through the app.">{null}</Page>;
+}
+
+function SubscriptionsPage() {
   const theme = useTheme();
   const subscriptions = useSubscriptions();
   const [filter, setFilter] = useState<Filter>('current');

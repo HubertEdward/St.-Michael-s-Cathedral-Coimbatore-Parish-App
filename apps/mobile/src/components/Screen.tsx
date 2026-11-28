@@ -8,6 +8,7 @@ import { Display } from './design/Display';
 import { Eyebrow } from './design/Eyebrow';
 import { TAB_BAR_SPACE } from './design/FloatingTabBar';
 import { gold } from './design/tokens';
+import { TOP_ACTIONS_SPACE } from './TopActions';
 
 interface Props {
   children: ReactNode;
@@ -28,7 +29,7 @@ export function Screen({ children, onRefresh, refreshing = false, title, eyebrow
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={[styles.content, title ? { paddingTop: insets.top + 20 } : null]}
+      contentContainerStyle={[styles.content, title ? { paddingTop: insets.top + TOP_ACTIONS_SPACE + 12 } : null]}
       // A tap on a button or a typing suggestion works first time while the keyboard is open.
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={gold} /> : undefined}>

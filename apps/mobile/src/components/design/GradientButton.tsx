@@ -14,7 +14,7 @@ import Animated, {
 
 import { finishPendingTamil } from '../tamil/typingPreferences';
 import { Tap } from './Tap';
-import { crimson, gold, radius } from './tokens';
+import { radius, useActionColors } from './tokens';
 
 interface Props {
   label: string;
@@ -24,8 +24,9 @@ interface Props {
   disabled?: boolean;
 }
 
-/** The main action on a screen: a crimson gradient button with a band of light that sweeps across it now and then. */
+/** The main action on a screen: a gradient button (crimson, or gold in the dark) with a band of light that sweeps across it now and then. */
 export function GradientButton({ label, icon, onPress, loading, disabled }: Props) {
+  const colors = useActionColors();
   const [width, setWidth] = useState(0);
   const sweep = useSharedValue(0);
   useEffect(() => {
@@ -49,7 +50,7 @@ export function GradientButton({ label, icon, onPress, loading, disabled }: Prop
       accessibilityLabel={label}
       style={[styles.button, (disabled || loading) && styles.dim]}>
       <View style={StyleSheet.absoluteFill} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <LinearGradient colors={crimson} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <Animated.View style={[styles.shine, shine]}>
           <LinearGradient
             colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
@@ -60,11 +61,11 @@ export function GradientButton({ label, icon, onPress, loading, disabled }: Prop
         </Animated.View>
       </View>
       {loading ? (
-        <ActivityIndicator color="#FFFFFF" />
+        <ActivityIndicator color={colors.text} />
       ) : (
         <View style={styles.row}>
-          {icon && <Icon source={icon} size={22} color={gold} />}
-          <Text variant="titleMedium" style={styles.label}>
+          {icon && <Icon source={icon} size={22} color={colors.icon} />}
+          <Text variant="titleMedium" style={[styles.label, { color: colors.text }]}>
             {label}
           </Text>
         </View>

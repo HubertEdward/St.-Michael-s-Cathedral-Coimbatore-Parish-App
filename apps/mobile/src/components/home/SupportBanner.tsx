@@ -1,4 +1,4 @@
-import { formatRupees, type Subscription } from '@parish/core';
+import { formatRupees, useMySubscriptions } from '@parish/core';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -7,11 +7,16 @@ import { useTranslation } from 'react-i18next';
 
 import { Display } from '@/components/design/Display';
 import { Tap } from '@/components/design/Tap';
-import { crimson, gold, radius } from '@/components/design/tokens';
+import { gold, radius, useBrandGradient } from '@/components/design/tokens';
+import { useRefreshOnFocus } from '@/components/useRefreshOnFocus';
 import { useLanguage } from '@/i18n';
 
 /** Invites a monthly offering, or thanks the person who already gives. */
-export function SupportBanner({ subscription }: { subscription?: Subscription }) {
+export function SupportBanner() {
+  const brand = useBrandGradient();
+  const mine = useMySubscriptions();
+  useRefreshOnFocus(mine.refetch);
+  const subscription = mine.data?.find((s) => s.status !== 'cancelled');
   const { t } = useTranslation();
   const language = useLanguage();
   const title = subscription ? t('home.supportThanks') : t('home.supportTitle');
@@ -20,7 +25,7 @@ export function SupportBanner({ subscription }: { subscription?: Subscription })
     : t('home.supportBody');
   return (
     <Tap onPress={() => router.navigate('/give')} style={styles.card} accessibilityLabel={title}>
-      <LinearGradient colors={crimson} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.icon}>
         <Icon source={subscription ? 'heart' : 'hand-heart'} size={28} color={gold} />
       </View>

@@ -22,7 +22,7 @@ export default function Welcome() {
   return (
     <View style={styles.page}>
       <KenBurns images={churchPhotos.map((p) => p.source)} position="top" dots={false} />
-      <LinearGradient colors={['rgba(15,4,6,0.25)', 'rgba(15,4,6,0.6)', 'rgba(15,4,6,0.96)']} locations={[0, 0.42, 0.78]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(8,10,18,0.25)', 'rgba(8,10,18,0.6)', 'rgba(8,10,18,0.96)']} locations={[0, 0.42, 0.78]} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.safe}>
         <View style={styles.body}>
           <Animated.View entering={FadeIn.duration(500)} style={styles.names}>

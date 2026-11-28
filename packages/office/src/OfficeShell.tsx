@@ -16,7 +16,7 @@ const nav: { label: string; icon: string; path: string }[] = [
   { label: 'Mass intentions', icon: 'candle', path: '/intentions' },
   { label: 'Certificates', icon: 'file-certificate-outline', path: '/certificates' },
   { label: 'Ministry rosters', icon: 'clipboard-text-clock-outline', path: '/rosters' },
-  { label: 'Monthly offerings', icon: 'hand-heart-outline', path: '/subscriptions' },
+  ...(parish.features.giving ? [{ label: 'Monthly offerings', icon: 'hand-heart-outline', path: '/subscriptions' }] : []),
   { label: 'Settings', icon: 'cog-outline', path: '/settings' },
 ];
 

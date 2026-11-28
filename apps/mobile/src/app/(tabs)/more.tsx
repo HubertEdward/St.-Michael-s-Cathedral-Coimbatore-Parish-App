@@ -43,11 +43,15 @@ export default function More() {
         { label: t('more.about'), icon: 'church', href: '/about', colors: crimsonTile },
         { label: t('more.contact'), icon: 'map-marker-radius', href: '/contact', colors: blueTile },
         { label: t('more.news'), icon: 'bullhorn-variant', href: '/news', colors: greenTile },
-        { label: t('more.ministries'), icon: 'account-group', href: '/groups', colors: goldTile },
-        { label: t('messages.title'), icon: 'bell-outline', href: '/messages', colors: goldTile },
-        { label: t('more.roster'), icon: 'clipboard-text-clock', href: '/roster', colors: blueTile },
-        { label: t('more.songs'), icon: 'music-clef-treble', href: '/songs', colors: greenTile },
-        { label: t('more.sacraments'), icon: 'water', href: '/sacraments', colors: crimsonTile },
+        { label: t('more.sacraments'), icon: 'water', href: '/sacraments', colors: goldTile },
+      ],
+    },
+    {
+      title: t('more.community'),
+      items: [
+        { label: t('more.ministries'), icon: 'account-group', href: '/groups', colors: blueTile },
+        { label: t('messages.title'), icon: 'bell-outline', href: '/messages', colors: crimsonTile },
+        { label: t('more.roster'), icon: 'clipboard-text-clock', href: '/roster', colors: goldTile },
       ],
     },
     {
@@ -55,8 +59,8 @@ export default function More() {
       items: [
         { label: t('more.intention'), icon: 'candle', href: '/requests/intention', colors: goldTile },
         { label: t('more.certificate'), icon: 'file-certificate', href: '/requests/certificate', colors: greenTile },
-        { label: t('more.give'), icon: 'hand-heart', href: '/give', colors: crimsonTile },
         { label: t('more.myRequests'), icon: 'inbox-full', href: '/requests', colors: blueTile },
+        ...(parish.features.giving ? [{ label: t('more.give'), icon: 'hand-heart', href: '/give' as Href, colors: crimsonTile }] : []),
       ],
     },
   ];

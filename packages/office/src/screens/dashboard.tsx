@@ -3,6 +3,7 @@ import {
   formatRupees,
   formatTime,
   monthlyTotal,
+  parish,
   parishDateTime,
   parishClock,
   upcomingServices,
@@ -68,12 +69,14 @@ export default function Dashboard() {
             <Text variant="titleMedium">New certificate requests</Text>
           </Card.Content>
         </Card>
-        <Card mode="contained" style={[styles.stat, { backgroundColor: theme.colors.tertiaryContainer }]} onPress={() => router.navigate(href('/subscriptions'))}>
-          <Card.Content>
-            <Text variant="displaySmall">{formatRupees(monthlyTotal(subscriptions.data ?? []), 'en')}</Text>
-            <Text variant="titleMedium">Monthly offerings committed</Text>
-          </Card.Content>
-        </Card>
+        {parish.features.giving && (
+          <Card mode="contained" style={[styles.stat, { backgroundColor: theme.colors.tertiaryContainer }]} onPress={() => router.navigate(href('/subscriptions'))}>
+            <Card.Content>
+              <Text variant="displaySmall">{formatRupees(monthlyTotal(subscriptions.data ?? []), 'en')}</Text>
+              <Text variant="titleMedium">Monthly offerings committed</Text>
+            </Card.Content>
+          </Card>
+        )}
       </View>
       <View style={styles.row}>
         <Card mode="outlined" style={styles.half}>

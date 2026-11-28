@@ -69,6 +69,11 @@ export interface ParishProfile {
   };
   /** Id of the prayer to the patron saint in the shared prayers, if there is one. */
   patronPrayer?: string;
+  /**
+   * What this parish offers in the app. `giving`: monthly offerings by auto-pay, set up from the phone and
+   * followed by the office; off where the parish keeps every offering in its own books.
+   */
+  features: { giving: boolean };
   /** Material 3 colours laid over the default light and dark themes. */
   colors: { light: Partial<MD3Theme['colors']>; dark: Partial<MD3Theme['colors']> };
   /** "YYYY-MM-DD" the facts in the profile were last checked; shown in the app. */

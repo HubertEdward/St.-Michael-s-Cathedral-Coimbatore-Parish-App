@@ -1,30 +1,38 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { Tap } from '@/components/design/Tap';
 import { maxTextScale } from '@/components/design/tokens';
-import { callOffice, openDirections } from '@/components/open';
 
-/** Four shortcuts as jewel-coloured round tiles. */
+const crimson = ['#7A1626', '#C2364C'] as const;
+const blue = ['#1E3A66', '#4A72B0'] as const;
+const gold = ['#7A5A10', '#D1A440'] as const;
+const green = ['#1F5A4A', '#3E9479'] as const;
+
+/** What people open most after Mass times, prayers and songs (which have their own tabs): two rows of round tiles. */
 export function QuickActions() {
   const { t } = useTranslation();
-  const actions = [
-    { label: t('home.call'), icon: 'phone', colors: ['#7A1626', '#C2364C'] as const, onPress: callOffice },
-    { label: t('home.directions'), icon: 'map-marker-radius', colors: ['#1E3A66', '#4A72B0'] as const, onPress: openDirections },
-    { label: t('home.intention'), icon: 'candle', colors: ['#7A5A10', '#D1A440'] as const, onPress: () => router.push('/requests/intention') },
-    { label: t('home.news'), icon: 'bullhorn-variant', colors: ['#1F5A4A', '#3E9479'] as const, onPress: () => router.push('/news') },
+  const actions: { label: string; icon: string; colors: readonly [string, string]; href: Href }[] = [
+    { label: t('home.intention'), icon: 'candle', colors: gold, href: '/requests/intention' },
+    { label: t('home.news'), icon: 'bullhorn-variant', colors: green, href: '/news' },
+    { label: t('home.messages'), icon: 'bell-outline', colors: crimson, href: '/messages' },
+    { label: t('home.groups'), icon: 'account-group', colors: blue, href: '/groups' },
+    { label: t('home.roster'), icon: 'clipboard-text-clock', colors: blue, href: '/roster' },
+    { label: t('home.sacraments'), icon: 'water', colors: crimson, href: '/sacraments' },
+    { label: t('home.certificate'), icon: 'file-certificate', colors: green, href: '/requests/certificate' },
+    { label: t('home.myRequests'), icon: 'inbox-full', colors: gold, href: '/requests' },
   ];
   return (
-    <View style={styles.row}>
+    <View style={styles.grid}>
       {actions.map((action) => (
-        <Tap key={action.label} onPress={action.onPress} style={styles.action} accessibilityLabel={action.label}>
+        <Tap key={action.label} onPress={() => router.push(action.href)} style={styles.action} accessibilityLabel={action.label}>
           <LinearGradient colors={action.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tile}>
-            <Icon source={action.icon} size={28} color="#FFFFFF" />
+            <Icon source={action.icon} size={26} color="#FFFFFF" />
           </LinearGradient>
-          <Text variant="labelLarge" numberOfLines={2} maxFontSizeMultiplier={maxTextScale.label} style={styles.label}>
+          <Text variant="labelMedium" numberOfLines={2} maxFontSizeMultiplier={maxTextScale.label} style={styles.label}>
             {action.label}
           </Text>
         </Tap>
@@ -34,12 +42,12 @@ export function QuickActions() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  action: { flex: 1, alignItems: 'center', gap: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
+  action: { width: '25%', alignItems: 'center', gap: 8, paddingHorizontal: 2 },
   tile: {
-    width: 62,
-    height: 62,
-    borderRadius: 22,
+    width: 58,
+    height: 58,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
@@ -48,5 +56,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
   },
-  label: { textAlign: 'center' },
+  label: { textAlign: 'center', fontSize: 13, lineHeight: 18 },
 });

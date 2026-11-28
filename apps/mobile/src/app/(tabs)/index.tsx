@@ -1,4 +1,4 @@
-import { churchPhotos, isEvening, parish, parishClock, useAnnouncements, useEvents, useMySubscriptions, useServices } from '@parish/core';
+import { churchPhotos, isEvening, parish, parishClock, useAnnouncements, useEvents, useServices } from '@parish/core';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +13,6 @@ import { NextMassCard } from '@/components/home/NextMassCard';
 import { QuickActions } from '@/components/home/QuickActions';
 import { SupportBanner } from '@/components/home/SupportBanner';
 import { StoryRow } from '@/components/stories/StoryRow';
-import { useRefreshOnFocus } from '@/components/useRefreshOnFocus';
 import { useNow } from '@/hooks';
 import { useLocalized } from '@/i18n';
 
@@ -24,9 +23,6 @@ export default function Home() {
   const services = useServices();
   const announcements = useAnnouncements();
   const events = useEvents();
-  const mine = useMySubscriptions();
-  useRefreshOnFocus(mine.refetch);
-  const giving = mine.data?.find((s) => s.status !== 'cancelled');
   // In the evening the lit-up church leads; by day, the photos in the profile's order.
   const photos = churchPhotos.map((p) => p.source);
   const images = isEvening(clock) && parish.images.night ? [parish.images.night.source, ...photos] : photos;
@@ -42,12 +38,12 @@ export default function Home() {
       subtitle={text(parish.place)}
       onRefresh={() => void Promise.all([services.refetch(), announcements.refetch(), events.refetch()])}
       floating={<QueryState query={services}>{(list) => <NextMassCard services={list} />}</QueryState>}>
+      <QuickActions />
       <SectionTitle title={t('home.stories')} action={t('common.seeAll')} onAction={() => router.push('/news')} />
       <StoryRow />
-      <QuickActions />
       <FeatureCards clock={clock} />
       <Candle />
-      <SupportBanner subscription={giving} />
+      {parish.features.giving && <SupportBanner />}
       <Notice text={t('common.preview')} />
     </ParallaxScreen>
   );
