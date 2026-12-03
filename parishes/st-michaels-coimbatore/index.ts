@@ -174,6 +174,7 @@ export default {
         level5: '#263044',
       },
     },
+    header: { light: ['#3D0710', '#7A1626', '#9E2436'], dark: ['#0A1222', '#15264A', '#233C6E'] },
   },
 
   lastChecked: '2026-11-08',

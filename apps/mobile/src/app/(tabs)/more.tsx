@@ -7,6 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { useAppearance } from '@/appearance';
 import { Screen } from '@/components/Screen';
 import { AccountCard } from '@/components/family/AccountCard';
 import { Display } from '@/components/design/Display';
@@ -125,6 +126,7 @@ function SettingsRow() {
   const theme = useTheme();
   const language = useLanguage();
   const { choose } = useLanguageState();
+  const { colorTheme, mode } = useAppearance();
   return (
     <View style={[styles.settings, { backgroundColor: theme.dark ? theme.colors.elevation.level2 : '#FFFFFF', borderColor: theme.colors.outlineVariant }]}>
       <View style={styles.settingsHead}>
@@ -156,6 +158,16 @@ function SettingsRow() {
           })}
         </View>
       )}
+      <Tap onPress={() => router.push('/settings')} accessibilityLabel={t('settings.appearance')} style={styles.themeRow}>
+        <Icon source="palette-outline" size={22} color={theme.colors.primary} />
+        <View style={styles.flex}>
+          <Text variant="titleMedium">{t('settings.appearance')}</Text>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t(`settings.themes.${colorTheme}`)} · {t(`settings.modes.${mode}`)}
+          </Text>
+        </View>
+        <Icon source="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
+      </Tap>
     </View>
   );
 }
@@ -188,6 +200,7 @@ const styles = StyleSheet.create({
   settingsHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
   gear: { padding: 6 },
+  themeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 4 },
   segment: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 4 },
   segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 999 },
 });

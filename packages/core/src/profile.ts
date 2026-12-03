@@ -1,4 +1,4 @@
-import type { MD3Theme } from 'react-native-paper';
+import type { Palette } from './theme';
 
 import type { Language, Localized } from './localized';
 import type { ParishGroupSeed, Service } from './types';
@@ -74,8 +74,8 @@ export interface ParishProfile {
    * followed by the office; off where the parish keeps every offering in its own books.
    */
   features: { giving: boolean };
-  /** Material 3 colours laid over the default light and dark themes. */
-  colors: { light: Partial<MD3Theme['colors']>; dark: Partial<MD3Theme['colors']> };
+  /** Material 3 colours laid over the default light and dark themes, and the header gradient for each. */
+  colors: Palette;
   /** "YYYY-MM-DD" the facts in the profile were last checked; shown in the app. */
   lastChecked: string;
 }

@@ -1,4 +1,5 @@
 // Design tokens beyond the Material theme: the gold accent, brand gradients and shapes.
+import type { AppTheme } from '@parish/core';
 import { useTheme, type MD3Theme } from 'react-native-paper';
 
 /**
@@ -9,25 +10,17 @@ export const maxTextScale = { heading: 1.15, label: 1.2 } as const;
 
 export const radius = { card: 24, tile: 20, button: 16 } as const;
 
-/** Gold that reads on the crimson gradients and over photos. */
+/** Gold that reads on every theme's header gradient and over photos. */
 export const gold = '#E2B85C';
 
-/** Deep crimson for headers and feature cards in the light theme. */
-export const crimson = ['#3D0710', '#7A1626', '#9E2436'] as const;
-
-/** Midnight blue in their place in the dark theme, where crimson on near-black reads heavy. */
-export const midnight = ['#0A1222', '#15264A', '#233C6E'] as const;
-
-/** The parish's header gradient for the current theme: crimson by day, midnight blue in the dark. */
+/** The header gradient of the colour theme in use, for headers, the Pray button and feature cards. */
 export function useBrandGradient() {
-  return useTheme().dark ? midnight : crimson;
+  return useTheme<AppTheme>().brand.header;
 }
 
-/** The main action button: crimson with white text, or gold with dark text in the dark theme. */
+/** The main action button's colours in the theme in use: its gradient, or gold with dark text in the dark. */
 export function useActionColors() {
-  return useTheme().dark
-    ? { gradient: ['#B8912F', '#E2B85C', '#F0D38A'] as const, text: '#2A1E00', icon: '#2A1E00' }
-    : { gradient: crimson, text: '#FFFFFF', icon: gold };
+  return useTheme<AppTheme>().brand.action;
 }
 
 /** Darkens the lower part of a photo so white text on it stays readable. */

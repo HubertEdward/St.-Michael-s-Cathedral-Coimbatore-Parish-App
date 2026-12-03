@@ -24,7 +24,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** The main action on a screen: a gradient button (crimson, or gold in the dark) with a band of light that sweeps across it now and then. */
+/** The main action on a screen: a gradient button in the theme's colour (gold in the dark) with a band of light that sweeps across it now and then. */
 export function GradientButton({ label, icon, onPress, loading, disabled }: Props) {
   const colors = useActionColors();
   const [width, setWidth] = useState(0);

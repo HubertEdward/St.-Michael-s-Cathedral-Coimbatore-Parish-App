@@ -1,4 +1,5 @@
 export * from './theme';
+export * from './liturgical';
 export * from './localized';
 export * from './types';
 export * from './profile';

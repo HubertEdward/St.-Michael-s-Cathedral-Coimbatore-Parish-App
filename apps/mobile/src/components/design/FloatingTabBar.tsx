@@ -39,7 +39,7 @@ export function FloatingTabBar({ state, descriptors, navigation, insets }: Botto
         style={[
           styles.bar,
           {
-            backgroundColor: theme.dark ? 'rgba(27,34,50,0.97)' : 'rgba(255,255,255,0.97)',
+            backgroundColor: theme.dark ? theme.colors.elevation.level3 : 'rgba(255,255,255,0.97)',
             borderColor: theme.colors.outlineVariant,
             shadowColor: theme.dark ? '#000000' : '#3D0710',
           },

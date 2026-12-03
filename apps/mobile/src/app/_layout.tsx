@@ -6,13 +6,14 @@ import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { AppState, useColorScheme } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
+import { useEffect, type ReactNode } from 'react';
+import { AppState } from 'react-native';
+import { PaperProvider, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { AppearanceProvider, useAppearance } from '@/appearance';
 import { LanguageProvider, useLanguageState } from '@/i18n';
-import { darkTheme, lightTheme, navigationTheme } from '@/theme';
+import { navigationTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,17 +30,26 @@ if (process.env.EXPO_PUBLIC_DATA_SOURCE === 'demo') {
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
-  const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
     <QueryClientProvider client={queryClient}>
-      <PaperProvider theme={theme}>
-        <ThemeProvider value={navigationTheme(theme)}>
+      <AppearanceProvider>
+        <Themed>
           <LanguageProvider>
             <RootStack />
           </LanguageProvider>
-        </ThemeProvider>
-      </PaperProvider>
+        </Themed>
+      </AppearanceProvider>
     </QueryClientProvider>
+  );
+}
+
+/** The colour theme the person chose (Settings), in light or dark, for the Paper components and the navigation. */
+function Themed({ children }: { children: ReactNode }) {
+  const { theme } = useAppearance();
+  return (
+    <PaperProvider theme={theme}>
+      <ThemeProvider value={navigationTheme(theme)}>{children}</ThemeProvider>
+    </PaperProvider>
   );
 }
 
@@ -47,7 +57,7 @@ function RootStack() {
   const { ready, chosen } = useLanguageState();
   const [fontsLoaded, fontError] = useFonts({ CormorantGaramond_700Bold, NotoSerifTamil_600SemiBold });
   const { t } = useTranslation();
-  const dark = useColorScheme() === 'dark';
+  const dark = useTheme().dark;
   const pathname = usePathname();
 
   // A missing font falls back to the system face; it must not keep the splash screen up.
@@ -102,5 +112,5 @@ function RootStack() {
   );
 }
 
-/** Routes whose top edge is a picture or the crimson header, so the status bar text is white. */
+/** Routes whose top edge is a picture or the coloured header, so the status bar text is white. */
 const overPicture = ['/', '/welcome', '/about', '/give', '/pray', '/story'];

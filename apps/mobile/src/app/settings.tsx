@@ -6,6 +6,7 @@ import { Button, Card, SegmentedButtons, Snackbar, Text } from 'react-native-pap
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
+import { ThemePicker } from '@/components/ThemePicker';
 import { languageNames, languages, useLanguage, useLanguageState, useLocalized } from '@/i18n';
 
 export default function Settings() {
@@ -28,6 +29,7 @@ export default function Settings() {
           />
         </>
       )}
+      <ThemePicker />
       <Card mode="outlined">
         <Card.Title title={t('settings.about')} titleVariant="titleMedium" />
         <Card.Content style={{ gap: 8 }}>
