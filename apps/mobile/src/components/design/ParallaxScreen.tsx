@@ -1,3 +1,4 @@
+import type { AppTheme } from '@parish/core';
 import type { ImageContentPosition } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -26,6 +27,7 @@ interface Props {
   images?: number[];
   /** Which part of the pictures stays in view, as CSS object-position. */
   imagePosition?: ImageContentPosition;
+  /** The picture's height at the largest text size; smaller text sizes make it shorter, so more of the page shows. */
   height?: number;
   eyebrow?: string;
   title: string;
@@ -51,7 +53,7 @@ const FLOAT_OVER = 72;
 export function ParallaxScreen({
   images = [],
   imagePosition = 'center',
-  height = 380,
+  height: fullHeight = 380,
   eyebrow,
   title,
   subtitle,
@@ -61,7 +63,8 @@ export function ParallaxScreen({
   children,
   onRefresh,
 }: Props) {
-  const theme = useTheme();
+  const theme = useTheme<AppTheme>();
+  const height = Math.round(fullHeight * theme.scale);
   const brand = useBrandGradient();
   const insets = useSafeAreaInsets();
   const scrollY = useSharedValue(0);

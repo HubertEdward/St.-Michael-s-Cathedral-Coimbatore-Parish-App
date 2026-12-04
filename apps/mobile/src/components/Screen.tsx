@@ -8,13 +8,13 @@ import { Display } from './design/Display';
 import { Eyebrow } from './design/Eyebrow';
 import { TAB_BAR_SPACE } from './design/FloatingTabBar';
 import { gold } from './design/tokens';
-import { TOP_ACTIONS_SPACE } from './TopActions';
+import { TOP_ACTION_SIZE, TOP_ACTIONS_WIDTH } from './TopActions';
 
 interface Props {
   children: ReactNode;
   onRefresh?: () => void;
   refreshing?: boolean;
-  /** A large serif page title, for screens without a navigation header (the tabs). */
+  /** A large serif page title, for screens without a navigation header (the tabs); it sits beside the bell and profile buttons. */
   title?: string;
   eyebrow?: string;
 }
@@ -29,7 +29,7 @@ export function Screen({ children, onRefresh, refreshing = false, title, eyebrow
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={[styles.content, title ? { paddingTop: insets.top + TOP_ACTIONS_SPACE + 12 } : null]}
+      contentContainerStyle={[styles.content, title ? { paddingTop: insets.top + 8 } : null]}
       // A tap on a button or a typing suggestion works first time while the keyboard is open.
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={gold} /> : undefined}>
@@ -49,5 +49,5 @@ export function Screen({ children, onRefresh, refreshing = false, title, eyebrow
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: TAB_BAR_SPACE + 32, alignItems: 'center' },
   inner: { width: '100%', maxWidth: 720, gap: 16 },
-  title: { gap: 2, marginBottom: 4 },
+  title: { gap: 2, minHeight: TOP_ACTION_SIZE, justifyContent: 'center', paddingRight: TOP_ACTIONS_WIDTH + 8 },
 });

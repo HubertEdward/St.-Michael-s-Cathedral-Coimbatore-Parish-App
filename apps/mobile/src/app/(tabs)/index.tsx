@@ -31,7 +31,7 @@ export default function Home() {
     <ParallaxScreen
       images={images}
       imagePosition="top"
-      height={500}
+      height={430}
       topBar={<HomeTopBar />}
       eyebrow={t('home.greeting')}
       title={text(parish.name)}

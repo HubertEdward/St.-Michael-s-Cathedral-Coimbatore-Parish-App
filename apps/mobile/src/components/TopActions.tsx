@@ -9,9 +9,7 @@ import { Tap } from '@/components/design/Tap';
 import { gold, maxTextScale } from '@/components/design/tokens';
 import { useRefreshOnFocus } from '@/components/useRefreshOnFocus';
 
-/** Room the buttons take at the top of a tab: page titles start below them, and a bar beside them stops short. */
-export const TOP_ACTIONS_SPACE = 58;
-/** Each round button's size; they sit 10 apart. */
+/** Each round button's size; they sit 10 apart, and page titles and bars beside them stop short of them. */
 export const TOP_ACTION_SIZE = 42;
 export const TOP_ACTIONS_WIDTH = 2 * TOP_ACTION_SIZE + 10;
 

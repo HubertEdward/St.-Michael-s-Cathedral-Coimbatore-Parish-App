@@ -26,7 +26,7 @@ export default function Pray() {
     <ParallaxScreen
       images={[parish.images.patron.source]}
       imagePosition="top"
-      height={360}
+      height={320}
       eyebrow={t('pray.eyebrow')}
       title={t('pray.title')}
       subtitle={t('pray.subtitle')}>

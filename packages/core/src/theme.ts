@@ -5,15 +5,32 @@ import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from 'reac
 import { liturgicalSeason } from './liturgical';
 import { parish } from './parish';
 
-// Larger body text than Material defaults: many daily-Mass parishioners are elderly.
-const fonts = configureFonts({
-  config: {
-    bodySmall: { fontSize: 14, lineHeight: 20, letterSpacing: 0.2 },
-    bodyMedium: { fontSize: 16, lineHeight: 24, letterSpacing: 0.2 },
-    bodyLarge: { fontSize: 18, lineHeight: 27, letterSpacing: 0.15 },
-    labelLarge: { fontSize: 16, lineHeight: 22, letterSpacing: 0.1, fontWeight: '600' },
-  },
-});
+/**
+ * How big the text is, chosen on the phone: compact fits the most on a screen, large suits weaker eyes.
+ * The phone's own font size setting still applies on top.
+ */
+export const textSizes = ['compact', 'standard', 'large'] as const;
+export type TextSize = (typeof textSizes)[number];
+
+/** For each text size: how much Material's text grows (body text a little more), and how big headings and page pictures are. */
+const sizing: Record<TextSize, { text: number; body: number; heading: number }> = {
+  compact: { text: 1, body: 1, heading: 0.78 },
+  standard: { text: 1, body: 1.07, heading: 0.86 },
+  large: { text: 1.12, body: 1.15, heading: 1 },
+};
+
+type Variant = Exclude<keyof MD3Theme['fonts'], 'default'>;
+
+function fontsFor(size: TextSize) {
+  const { text, body } = sizing[size];
+  const config: Partial<Record<Variant, { fontSize: number; lineHeight: number }>> = {};
+  for (const [name, font] of Object.entries(MD3LightTheme.fonts)) {
+    if (name === 'default' || !('fontSize' in font)) continue;
+    const k = name.startsWith('body') ? body : text;
+    config[name as Variant] = { fontSize: Math.round(font.fontSize * k), lineHeight: Math.round(font.lineHeight * k) };
+  }
+  return configureFonts({ config });
+}
 
 type Colors = Partial<MD3Theme['colors']>;
 /** A header gradient, dark to light, for page headers, the Pray button and feature cards. */
@@ -28,6 +45,8 @@ export interface Palette {
 
 /** A Material theme plus the parish app's own brand colours. */
 export type AppTheme = MD3Theme & {
+  /** Headings and page pictures are this much of their full size, by the chosen text size. */
+  scale: number;
   brand: {
     header: Gradient;
     /** The main action button: its gradient, label colour and icon colour. */
@@ -37,20 +56,21 @@ export type AppTheme = MD3Theme & {
 
 const goldAction = { gradient: ['#B8912F', '#E2B85C', '#F0D38A'] as Gradient, text: '#2A1E00', icon: '#2A1E00' };
 
-function build(palette: Palette, dark: boolean): AppTheme {
+function build(palette: Palette, dark: boolean, size: TextSize): AppTheme {
   const base = dark ? MD3DarkTheme : MD3LightTheme;
   const header = dark ? palette.header.dark : palette.header.light;
   return {
     ...base,
-    fonts,
+    fonts: fontsFor(size),
+    scale: sizing[size].heading,
     colors: { ...base.colors, ...(dark ? palette.dark : palette.light) },
     brand: { header, action: dark ? goldAction : { gradient: header, text: '#FFFFFF', icon: '#F3D58A' } },
   };
 }
 
 /** The office web app and the parishioner app's default: the parish's own colours. */
-export const lightTheme = build(parish.colors, false);
-export const darkTheme = build(parish.colors, true);
+export const lightTheme = build(parish.colors, false, 'standard');
+export const darkTheme = build(parish.colors, true, 'standard');
 
 // Colour themes shared by every parish. Gold stays the accent throughout, as on the parish's headers.
 const marian: Palette = {
@@ -151,9 +171,9 @@ export function paletteFor(theme: ColorTheme, date: string): Exclude<ColorTheme,
   return theme === 'season' ? seasonPalette[liturgicalSeason(date)] : theme;
 }
 
-/** The Material theme for a colour theme, light or dark, on a "YYYY-MM-DD" date. */
-export function appTheme(theme: ColorTheme, dark: boolean, date: string): AppTheme {
-  return build(palettes[paletteFor(theme, date)], dark);
+/** The Material theme for a colour theme, light or dark, on a "YYYY-MM-DD" date, at a text size. */
+export function appTheme(theme: ColorTheme, dark: boolean, date: string, size: TextSize): AppTheme {
+  return build(palettes[paletteFor(theme, date)], dark, size);
 }
 
 /** The colours to show for a theme in a picker: its header gradient and accent, light or dark. */

@@ -1,3 +1,4 @@
+import type { AppTheme } from '@parish/core';
 import type { ReactNode } from 'react';
 import type { StyleProp, TextStyle } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
@@ -14,7 +15,7 @@ export const displayFonts = {
 
 interface Props {
   children: ReactNode;
-  /** Size for the Latin serif; Tamil script is drawn smaller to match its visual size. */
+  /** Size for the Latin serif at the largest text size; Tamil script is drawn smaller to match its visual size. */
   size?: number;
   color?: string;
   numberOfLines?: number;
@@ -23,9 +24,10 @@ interface Props {
 
 /** Serif heading text, in the face that suits the current language. */
 export function Display({ children, size = 28, color, numberOfLines, style }: Props) {
-  const theme = useTheme();
+  const theme = useTheme<AppTheme>();
   const language = useLanguage();
-  const fontSize = language === 'ta' ? Math.round(size * 0.72) : size;
+  // Headings shrink with the chosen text size.
+  const fontSize = Math.round(size * theme.scale * (language === 'ta' ? 0.72 : 1));
   return (
     <Text
       accessibilityRole="header"

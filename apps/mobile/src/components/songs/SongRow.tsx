@@ -19,7 +19,9 @@ export function SongRow({ song, favourite }: { song: Song; favourite: boolean })
         {song.number}
       </Text>
       <View style={styles.text}>
-        <Text variant="titleMedium">{song.title}</Text>
+        <Text variant="titleMedium" numberOfLines={2}>
+          {song.title}
+        </Text>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {[...(song.book === 'iraialaihal' ? [] : [t(`songs.book.${song.book}`)]), ...song.occasions.map((o) => t(`songs.occasion.${o}`))].join(' · ')}
         </Text>
@@ -30,7 +32,7 @@ export function SongRow({ song, favourite }: { song: Song; favourite: boolean })
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   number: { minWidth: 36 },
   text: { flex: 1, gap: 2 },
 });
