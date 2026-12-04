@@ -92,8 +92,9 @@ sent without an account: the app signs in anonymously, and creating an account l
 
 The songbook has two books from bibleintamil.com: "இறை அலைகள் – வழிபாட்டுப் பாடல்கள்", compiled by Fr. S. Agilan
 SDB, who allowed the parish to use its songs (email, 17 November 2026), and the site's own song collection
-("பாடல் திரட்டு" in the app). Each song belongs to its composer. A song in both books is kept once, as its இறை அலைகள்
-entry. All the songs travel inside the parishioner app, gzipped to about a sixth of their size, and are searched
+("பாடல் திரட்டு" in the app). Each song belongs to its composer. A song in both books, or twice in the collection, is
+kept once, as its இறை அலைகள் entry (or its first one), even where the books spell it differently or one has a verse
+more; இறை அலைகள் keeps every number of the printed book. All the songs travel inside the parishioner app, gzipped to about a sixth of their size, and are searched
 and filtered on the phone: nothing is downloaded, so they work anywhere. Favourites and recently opened songs are
 kept on the phone.
 

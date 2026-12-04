@@ -3,8 +3,8 @@
 //
 //   npm run songs:bundle      after npm run songs:fetch; run it before building the app
 //
-// A song in both books is kept once, as its இறை அலைகள் entry (whose numbers match the printed book), with the
-// occasions from both. The file is gitignored: the repo is public, and the lyrics belong to their composers.
+// The same song twice, in both books or within the collection, is kept once (see merge.ts), as its இறை அலைகள்
+// entry where it has one, whose numbers match the printed book, with the occasions from both. The file is gitignored: the repo is public, and the lyrics belong to their composers.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -38,7 +38,7 @@ function main() {
   );
   const perBook = songBooks.map((book) => `${kept.filter((k) => k.book === book).length} ${book}`).join(', ');
   console.log(
-    `Packed ${packed.length} songs (${perBook}; ${duplicates} in both books kept once): ${Math.round(Buffer.byteLength(json) / 1024)} KB of text → ${Math.round(gz.length / 1024)} KB gzipped.`,
+    `Packed ${packed.length} songs (${perBook}; ${duplicates} repeated songs kept once): ${Math.round(Buffer.byteLength(json) / 1024)} KB of text → ${Math.round(gz.length / 1024)} KB gzipped.`,
   );
 }
 

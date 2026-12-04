@@ -1,4 +1,4 @@
-// Loads both songbooks, merged as in the app (a song in both books kept once), into a Supabase database,
+// Loads both songbooks, merged as in the app (a repeated song kept once), into a Supabase database,
 // replacing what is there. For the central database, once the songbook moves there.
 //
 //   npm run backend:songs                                              the local backend

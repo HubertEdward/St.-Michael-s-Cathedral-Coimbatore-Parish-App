@@ -1,41 +1,92 @@
-// Merging the songbooks: a song that a later book repeats from an earlier one is kept once, as the earlier
-// book's entry (இறை அலைகள் comes first), with the occasions from both. Songs within one book are never merged:
-// a book can have two songs that begin alike (two versions, two tunes).
+// Merging the songbooks into one list without the same song twice. Books come in order, the printed
+// இறை அலைகள் first: a song that a later book repeats, from an earlier book or from itself, is kept once, as its
+// first entry, with the occasions from both. The printed book keeps every one of its numbers, even where it
+// prints a song twice, so a number announced at Mass is always found.
 import type { SongFile } from './occasions';
 
 type Song = SongFile['songs'][number];
 
 /**
- * What identifies the same song across books: its first line, and how each of its first three stanzas
- * begins, as Tamil letters only, so spacing and punctuation do not matter. Two versions with the same refrain
- * but other verses stay apart: better shown twice than a set of verses lost.
+ * A song's words for comparing: Tamil letters without vowel signs or the virama, so spelling, spacing and
+ * punctuation hardly matter; Latin letters for a song in English.
  */
-export const sameSongKey = (song: Song) => {
-  const tamil = (text: string) => text.replace(/[^஀-௿]/g, '');
-  const first = tamil(song.stanzas[0]?.[0] ?? song.title);
-  if (!first) return '';
-  return [first, ...song.stanzas.slice(1, 3).map((stanza) => tamil(stanza[0] ?? '').slice(0, 14))].join('|');
-};
+function letters(text: string) {
+  const tamil = text.replace(/[^அ-ஹ]/g, '');
+  return tamil || text.toLowerCase().replace(/[^a-z]/g, '');
+}
+
+/** Every run of four letters in the song's words. */
+function grams(song: Song) {
+  const text = letters(song.stanzas.flat().join(''));
+  const set = new Set<string>();
+  for (let i = 0; i + 4 <= text.length; i++) set.add(text.slice(i, i + 4));
+  return set;
+}
+
+/** How the song begins: the first ten letters of its first line. */
+const start = (song: Song) => letters(song.stanzas[0]?.[0] ?? song.title).slice(0, 10);
+
+/**
+ * Whether two songs are the same, from how many runs of letters they share: as a part of the shorter song
+ * (`within`), and of both together (`overall`), so a short antiphon inside a long service is not the
+ * service. Songs that begin alike need less in common, as one book often has a verse more or spells
+ * differently; songs that begin differently need much more, as Psalm settings share whole lines.
+ */
+export function sameSong(shared: number, sizeA: number, sizeB: number, sameStart: boolean) {
+  if (shared === 0) return false;
+  const within = shared / Math.min(sizeA, sizeB);
+  const overall = shared / (sizeA + sizeB - shared);
+  return sameStart ? within >= 0.5 && overall >= 0.3 : within >= 0.7 && overall >= 0.4;
+}
+
+/** Runs of letters in more songs than this ("ஆண்டவர", "இயேசு") say nothing about which song it is. */
+const COMMON = 300;
+
+interface Entry {
+  book: SongFile['book'];
+  bookIndex: number;
+  song: Song;
+  grams: Set<string>;
+  start: string;
+}
 
 export function mergeBooks(files: SongFile[]) {
-  const kept: { book: SongFile['book']; song: Song }[] = [];
-  const earlier = new Map<string, Song>();
+  const entries: Entry[] = files.flatMap((file, bookIndex) =>
+    file.songs.map((song) => ({ book: file.book, bookIndex, song, grams: grams(song), start: start(song) })),
+  );
+  const songsWith = new Map<string, number>();
+  for (const entry of entries) for (const g of entry.grams) songsWith.set(g, (songsWith.get(g) ?? 0) + 1);
+
+  const kept: Entry[] = [];
+  const index = new Map<string, number[]>();
   let duplicates = 0;
-  for (const file of files) {
-    const added: [string, Song][] = [];
-    for (const song of file.songs) {
-      const key = sameSongKey(song);
-      const first = key ? earlier.get(key) : undefined;
-      if (first) {
-        first.occasions = [...new Set([...first.occasions, ...song.occasions.filter((o) => o !== 'other')])];
-        duplicates++;
-        continue;
-      }
-      if (key) added.push([key, song]);
-      kept.push({ book: file.book, song });
+  for (const entry of entries) {
+    const shared = new Map<number, number>();
+    for (const g of entry.grams) {
+      if (songsWith.get(g)! > COMMON) continue;
+      for (const k of index.get(g) ?? []) shared.set(k, (shared.get(k) ?? 0) + 1);
     }
-    // Only once the whole book is in, so its own songs are matched against earlier books only.
-    for (const [key, song] of added) if (!earlier.has(key)) earlier.set(key, song);
+    // The same song kept already, from the earliest book, and the closest one there.
+    let match: { entry: Entry; within: number } | undefined;
+    for (const [k, n] of shared) {
+      const other = kept[k];
+      if (entry.bookIndex === 0 && other.bookIndex === 0) continue;
+      if (!sameSong(n, entry.grams.size, other.grams.size, !!entry.start && entry.start === other.start)) continue;
+      const within = n / Math.min(entry.grams.size, other.grams.size);
+      if (!match || other.bookIndex < match.entry.bookIndex || (other.bookIndex === match.entry.bookIndex && within > match.within)) match = { entry: other, within };
+    }
+    if (match) {
+      const first = match.entry.song;
+      first.occasions = [...new Set([...first.occasions, ...entry.song.occasions.filter((o) => o !== 'other')])];
+      duplicates++;
+      continue;
+    }
+    for (const g of entry.grams) {
+      const list = index.get(g);
+      if (list) list.push(kept.length);
+      else index.set(g, [kept.length]);
+    }
+    kept.push(entry);
   }
-  return { kept, duplicates };
+  return { kept: kept.map(({ book, song }) => ({ book, song })), duplicates };
 }
