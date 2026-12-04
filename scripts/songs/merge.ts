@@ -1,7 +1,8 @@
 // Merging the songbooks into one list without the same song twice. Books come in order, the printed
 // இறை அலைகள் first: a song that a later book repeats, from an earlier book or from itself, is kept once, as its
-// first entry, with the occasions from both. The printed book keeps every one of its numbers, even where it
-// prints a song twice, so a number announced at Mass is always found.
+// first entry, with the occasions from both. Where the printed book itself prints a song twice, word for word
+// under a second number, the second is hidden too, so each song is listed once (its second number then finds
+// nothing); two versions of a song in it, with other words or a tune's other verses, both stay.
 import type { SongFile } from './occasions';
 
 type Song = SongFile['songs'][number];
@@ -39,6 +40,16 @@ export function sameSong(shared: number, sizeA: number, sizeB: number, sameStart
   return sameStart ? within >= 0.5 && overall >= 0.3 : within >= 0.7 && overall >= 0.4;
 }
 
+/**
+ * Whether two songs of the printed book are one song printed twice: nearly every run of letters shared, and
+ * nearly the same length, so a Mass setting that includes the Gloria is not the Gloria.
+ */
+export function samePrintedSong(shared: number, sizeA: number, sizeB: number) {
+  const shorter = Math.min(sizeA, sizeB);
+  const longer = Math.max(sizeA, sizeB);
+  return shorter > 0 && shared / shorter >= 0.75 && shorter / longer >= 0.85;
+}
+
 /** Runs of letters in more songs than this ("ஆண்டவர", "இயேசு") say nothing about which song it is. */
 const COMMON = 300;
 
@@ -70,8 +81,11 @@ export function mergeBooks(files: SongFile[]) {
     let match: { entry: Entry; within: number } | undefined;
     for (const [k, n] of shared) {
       const other = kept[k];
-      if (entry.bookIndex === 0 && other.bookIndex === 0) continue;
-      if (!sameSong(n, entry.grams.size, other.grams.size, !!entry.start && entry.start === other.start)) continue;
+      const same =
+        entry.bookIndex === 0 && other.bookIndex === 0
+          ? samePrintedSong(n, entry.grams.size, other.grams.size)
+          : sameSong(n, entry.grams.size, other.grams.size, !!entry.start && entry.start === other.start);
+      if (!same) continue;
       const within = n / Math.min(entry.grams.size, other.grams.size);
       if (!match || other.bookIndex < match.entry.bookIndex || (other.bookIndex === match.entry.bookIndex && within > match.within)) match = { entry: other, within };
     }
