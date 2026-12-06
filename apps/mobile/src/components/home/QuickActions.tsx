@@ -7,15 +7,25 @@ import { useTranslation } from 'react-i18next';
 import { Tap } from '@/components/design/Tap';
 import { maxTextScale } from '@/components/design/tokens';
 
-const crimson = ['#7A1626', '#C2364C'] as const;
-const blue = ['#1E3A66', '#4A72B0'] as const;
-const gold = ['#7A5A10', '#D1A440'] as const;
-const green = ['#1F5A4A', '#3E9479'] as const;
+export const tileColors = {
+  crimson: ['#7A1626', '#C2364C'],
+  blue: ['#1E3A66', '#4A72B0'],
+  gold: ['#7A5A10', '#D1A440'],
+  green: ['#1F5A4A', '#3E9479'],
+} as const;
+const { crimson, blue, gold, green } = tileColors;
+
+export interface TileAction {
+  label: string;
+  icon: string;
+  colors: readonly [string, string];
+  href: Href;
+}
 
 /** What people open most after Mass times, prayers and songs (which have their own tabs): two rows of round tiles. */
 export function QuickActions() {
   const { t } = useTranslation();
-  const actions: { label: string; icon: string; colors: readonly [string, string]; href: Href }[] = [
+  const actions: TileAction[] = [
     { label: t('home.intention'), icon: 'candle', colors: gold, href: '/requests/intention' },
     { label: t('home.news'), icon: 'bullhorn-variant', colors: green, href: '/news' },
     { label: t('home.messages'), icon: 'bell-outline', colors: crimson, href: '/messages' },
@@ -25,6 +35,11 @@ export function QuickActions() {
     { label: t('home.certificate'), icon: 'file-certificate', colors: green, href: '/requests/certificate' },
     { label: t('home.myRequests'), icon: 'inbox-full', colors: gold, href: '/requests' },
   ];
+  return <TileGrid actions={actions} />;
+}
+
+/** Round tiles, four to a row, each opening a page. */
+export function TileGrid({ actions }: { actions: TileAction[] }) {
   return (
     <View style={styles.grid}>
       {actions.map((action) => (
