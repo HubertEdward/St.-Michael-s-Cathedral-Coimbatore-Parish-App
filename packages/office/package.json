@@ -10,6 +10,8 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.3",
     "@parish/core": "*",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo-print": "~57.0.2",
     "expo-router": "~57.0.30",
     "react-hook-form": "^7.91.0",
     "react-native-paper": "^5.15.4",

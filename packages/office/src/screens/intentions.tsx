@@ -2,32 +2,23 @@ import {
   addDays,
   formatDate,
   formatTime,
-  parish,
   parishClock,
   useIntentions,
   useServices,
   useSetIntentionStatus,
-  type IntentionType,
   type MassIntention,
   type RequestStatus,
   type Service,
 } from '@parish/core';
 import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, Card, DataTable, SegmentedButtons, Text, useTheme } from 'react-native-paper';
 
 import { Choice } from '../components/Choice';
+import { PrintIntentions } from '../components/PrintIntentions';
 import { Page } from '../components/Page';
 import { StatusChip } from '../components/StatusChip';
-
-const typeLabel: Record<IntentionType, string> = {
-  thanksgiving: 'Thanksgiving',
-  departed: 'For the departed',
-  healing: 'For healing',
-  birthday: 'Birthday',
-  anniversary: 'Anniversary',
-  special: 'Special intention',
-};
+import { intentionTypes } from '../printing/sheet';
 
 type Filter = 'submitted' | 'approved' | 'all';
 
@@ -75,7 +66,7 @@ export default function Intentions() {
                 </View>
                 <View style={[styles.cell, styles.wide]}>
                   <Text variant="bodyMedium">{i.names}</Text>
-                  <Text variant="bodySmall">{typeLabel[i.type]}{i.note ? ` · ${i.note}` : ''}</Text>
+                  <Text variant="bodySmall">{intentionTypes[i.type].en}{i.note ? ` · ${i.note}` : ''}</Text>
                 </View>
                 <View style={[styles.cell, styles.wide]}>
                   <Text variant="bodyMedium">{i.requesterName}</Text>
@@ -116,7 +107,7 @@ function nextActions(status: RequestStatus): [RequestStatus, string][] {
   }
 }
 
-/** The approved intentions for one day, grouped by Mass, ready to print. */
+/** The approved intentions for one day, grouped by Mass; printed, each Mass gets a page of its own. */
 function PriestList({ intentions, services }: { intentions: MassIntention[]; services: Service[] }) {
   const today = parishClock(new Date()).date;
   const [date, setDate] = useState(today);
@@ -139,43 +130,22 @@ function PriestList({ intentions, services }: { intentions: MassIntention[]; ser
               .filter((i) => i.serviceId === s.id)
               .map((i) => (
                 <Text key={i.id} variant="bodyMedium">
-                  • {typeLabel[i.type]}: {i.names}
+                  • {intentionTypes[i.type].en}: {i.names}
                 </Text>
               ))}
           </View>
         ))}
       </Card.Content>
-      {Platform.OS === 'web' && masses.length > 0 && (
+      {masses.length > 0 && (
         <Card.Actions>
-          <Button icon="printer" mode="contained" onPress={() => printList(date, masses, approved)}>
-            Print
-          </Button>
+          <PrintIntentions
+            label={masses.length === 1 ? 'Print' : `Print ${masses.length} Masses`}
+            masses={masses.map((service) => ({ date, service, intentions: approved.filter((i) => i.serviceId === service.id) }))}
+          />
         </Card.Actions>
       )}
     </Card>
   );
-}
-
-const escape = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-
-function printList(date: string, masses: Service[], approved: MassIntention[]) {
-  const sections = masses
-    .map(
-      (s) =>
-        `<h2>${formatTime(s.time, 'en')} Mass</h2><ul>${approved
-          .filter((i) => i.serviceId === s.id)
-          .map((i) => `<li>${escape(typeLabel[i.type])}: ${escape(i.names)}</li>`)
-          .join('')}</ul>`,
-    )
-    .join('');
-  const page = window.open('', '_blank');
-  if (!page) return;
-  page.document.write(
-    `<html><head><title>Mass intentions ${date}</title><style>body{font-family:serif;margin:32px}h1{font-size:22px}h2{font-size:18px;margin-top:24px}li{font-size:16px;margin:6px 0}</style></head><body><h1>${parish.name.en} · Mass intentions · ${formatDate(date, 'en')} ${date.slice(0, 4)}</h1>${sections}</body></html>`,
-  );
-  page.document.close();
-  page.print();
 }
 
 const styles = StyleSheet.create({

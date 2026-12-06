@@ -12,6 +12,7 @@ import { Button, Card, Text } from 'react-native-paper';
 import { FormField } from '../components/FormField';
 import { OfficeTeam } from '../components/OfficeTeam';
 import { Page } from '../components/Page';
+import { PrinterSettings } from '../components/PrinterSettings';
 import { errorText } from '../components/errors';
 
 export default function Settings() {
@@ -20,6 +21,7 @@ export default function Settings() {
     <Page title="Settings">
       <OfficeTeam />
       {settings.data && <IntentionSettings settings={settings.data} />}
+      <PrinterSettings />
     </Page>
   );
 }

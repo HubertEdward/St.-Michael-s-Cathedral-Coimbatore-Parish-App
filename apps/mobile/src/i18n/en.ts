@@ -346,6 +346,7 @@ const en = {
     newCertificates: 'New certificate requests',
     withoutAnbiyam: 'Families without an Anbiyam',
     intentionsAt: 'Intentions · {{when}}',
+    print: 'Print for the altar',
     noIntentions: 'No approved intentions for this Mass yet.',
     today: 'Today',
     tomorrow: 'Tomorrow',

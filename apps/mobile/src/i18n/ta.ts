@@ -349,6 +349,7 @@ const ta: Strings = {
     newCertificates: 'புதிய சான்றிதழ் கோரிக்கைகள்',
     withoutAnbiyam: 'அன்பியம் இல்லாத குடும்பங்கள்',
     intentionsAt: 'கருத்துகள் · {{when}}',
+    print: 'பீடத்துக்காக அச்சிடுக',
     noIntentions: 'இந்தத் திருப்பலிக்கு இன்னும் ஒப்புதல் பெற்ற கருத்துகள் இல்லை.',
     today: 'இன்று',
     tomorrow: 'நாளை',

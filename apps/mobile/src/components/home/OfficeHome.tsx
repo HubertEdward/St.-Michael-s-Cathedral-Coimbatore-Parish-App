@@ -10,6 +10,7 @@ import {
   type OfficeUser,
   type Service,
 } from '@parish/core';
+import { PrintIntentions } from '@parish/office';
 import { router, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Button, Icon, Text, useTheme } from 'react-native-paper';
@@ -108,7 +109,7 @@ function Count({ value, label, icon, href }: { value: number; label: string; ico
   );
 }
 
-/** The approved intentions for the next Mass, as the priest reads them out. */
+/** The approved intentions for the next Mass, as the priest reads them out, and printed for the altar. */
 function NextMassIntentions({ services }: { services: Service[] }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -141,6 +142,7 @@ function NextMassIntentions({ services }: { services: Service[] }) {
           </Text>
         ))
       )}
+      <PrintIntentions mode="contained-tonal" label={t('officeHome.print')} masses={toRead.length > 0 ? [{ date: next.date, service: next.service, intentions: toRead }] : []} />
     </Panel>
   );
 }

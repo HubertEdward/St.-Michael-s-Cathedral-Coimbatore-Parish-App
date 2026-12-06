@@ -2,6 +2,7 @@
 // parishioner app (under /office, for the office team signed in on a phone, and for demo builds).
 export { OfficeShell, useOfficeHref } from './OfficeShell';
 export { SignIn as OfficeSignIn } from './components/SignIn';
+export { PrintIntentions } from './components/PrintIntentions';
 
 export { default as AnbiyamsScreen } from './screens/anbiyams';
 export { default as AnnouncementsScreen } from './screens/announcements';
