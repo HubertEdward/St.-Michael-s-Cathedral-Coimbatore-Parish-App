@@ -123,27 +123,30 @@ function NextMassIntentions({ services }: { services: Service[] }) {
   const when = `${day} · ${formatTime(next.service.time, language)}`;
 
   return (
-    <Panel onPress={() => router.push('/office/intentions')} accessibilityLabel={t('officeHome.intentionsAt', { when })} style={styles.intentions}>
-      <View style={styles.intentionsHead}>
-        <Icon source="candle" size={20} color={theme.colors.primary} />
-        <Text variant="titleMedium" style={styles.flex}>
-          {t('officeHome.intentionsAt', { when })}
-        </Text>
-        <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
-      </View>
-      {toRead.length === 0 ? (
-        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          {t('officeHome.noIntentions')}
-        </Text>
-      ) : (
-        toRead.map((i) => (
-          <Text key={i.id} variant="bodyMedium">
-            {`• ${t(`intention.types.${i.type}`)}: ${i.names}`}
+    <View style={styles.intentionsBlock}>
+      <Panel onPress={() => router.push('/office/intentions')} accessibilityLabel={t('officeHome.intentionsAt', { when })} style={styles.intentions}>
+        <View style={styles.intentionsHead}>
+          <Icon source="candle" size={20} color={theme.colors.primary} />
+          <Text variant="titleMedium" style={styles.flex}>
+            {t('officeHome.intentionsAt', { when })}
           </Text>
-        ))
-      )}
+          <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
+        </View>
+        {toRead.length === 0 ? (
+          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('officeHome.noIntentions')}
+          </Text>
+        ) : (
+          toRead.map((i) => (
+            <Text key={i.id} variant="bodyMedium">
+              {`• ${t(`intention.types.${i.type}`)}: ${i.names}`}
+            </Text>
+          ))
+        )}
+      </Panel>
+      {/* Beside the card, not in it: a button inside a button would take each other's taps. */}
       <PrintIntentions mode="contained-tonal" label={t('officeHome.print')} masses={toRead.length > 0 ? [{ date: next.date, service: next.service, intentions: toRead }] : []} />
-    </Panel>
+    </View>
   );
 }
 
@@ -153,6 +156,7 @@ const styles = StyleSheet.create({
   counts: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   count: { flexBasis: '47%', flexGrow: 1, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, gap: 4 },
   countTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  intentionsBlock: { gap: 8 },
   intentions: { gap: 6 },
   intentionsHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

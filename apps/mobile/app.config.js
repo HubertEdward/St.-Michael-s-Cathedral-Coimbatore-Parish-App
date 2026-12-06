@@ -45,6 +45,10 @@ module.exports = ({ projectRoot }) => {
           androidSpeechServicePackages: ['com.google.android.as', 'com.google.android.googlequicksearchbox', 'com.google.android.tts'],
         },
       ],
+      // The office prints the Mass intentions straight to the parish's Wi-Fi printer over IPP, which is plain
+      // HTTP on the local network (printers have no certificate a phone would trust). Everything else the app
+      // fetches is HTTPS.
+      ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
     ],
     experiments: {
       typedRoutes: true,

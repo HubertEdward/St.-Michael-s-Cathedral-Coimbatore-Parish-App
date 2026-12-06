@@ -1,66 +1,121 @@
-import type { Printer } from 'expo-print';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { Button, Card, Text } from 'react-native-paper';
+import { Button, Card, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
 
-import { canChoosePrinter, choosePrinter, forgetPrinter, printSheet, savedPrinter } from '../printing/print';
+import {
+  canChoosePrinter,
+  canFindPrinter,
+  choosePrinter,
+  findPrinter,
+  forgetPrinter,
+  printSheet,
+  savedPrinter,
+  type SavedPrinter,
+} from '../printing/print';
 import { testSheet } from '../printing/sheet';
 
 /** The printer the Mass intentions print on, from this phone. The office web app prints through the browser. */
 export function PrinterSettings() {
-  const [printer, setPrinter] = useState<Printer | null>(null);
-  const [error, setError] = useState<string>();
+  const theme = useTheme();
+  const [printer, setPrinter] = useState<SavedPrinter | null>(null);
+  const [address, setAddress] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; error?: boolean }>();
   useEffect(() => {
     savedPrinter().then(setPrinter);
   }, []);
   if (Platform.OS === 'web') return null;
 
-  const run = (job: () => Promise<unknown>) => async () => {
-    setError(undefined);
+  const run = (job: () => Promise<string | undefined | void>) => async () => {
+    setBusy(true);
+    setNote(undefined);
     try {
-      await job();
+      const text = await job();
+      if (text) setNote({ text });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setNote({ text: e instanceof Error ? e.message : String(e), error: true });
+    } finally {
+      setBusy(false);
     }
   };
+
+  const testPage = (
+    <Button mode="contained" icon="printer" disabled={busy} onPress={run(() => printSheet(testSheet, 'Test page'))}>
+      Test page
+    </Button>
+  );
+  const forget = printer && (
+    <Button
+      disabled={busy}
+      onPress={run(async () => {
+        await forgetPrinter();
+        setPrinter(null);
+      })}>
+      Forget
+    </Button>
+  );
 
   return (
     <Card mode="outlined">
       <Card.Title title="Printer" subtitle="For printing the Mass intentions from this phone" titleVariant="titleMedium" />
       <Card.Content style={{ gap: 8 }}>
-        {canChoosePrinter ? (
+        {printer ? (
           <Text variant="bodyMedium">
-            {printer
-              ? `Intentions print straight to ${printer.name}.`
-              : 'Choose the parish printer once, and the intentions print straight to it with one tap.'}
+            Intentions print straight to {printer.name}
+            {canFindPrinter ? ` (${printer.url.replace(/^http:\/\//, '').replace(/:631\/.*$/, '')})` : ''}, with one tap.
           </Text>
+        ) : canChoosePrinter ? (
+          <Text variant="bodyMedium">Choose the parish printer once, and the intentions print straight to it with one tap.</Text>
         ) : (
-          <Text variant="bodyMedium">
-            The phone’s print window opens with the printer you used last. The first time, tap the printer name at the top of that window
-            and choose the parish printer (“All printers” finds it on the parish Wi-Fi); after that it is already chosen. Print a
-            test page to set it up now.
+          <>
+            <Text variant="bodyMedium">
+              Type the parish printer’s Wi-Fi address, and the intentions print straight to it with one tap. Without it, the
+              phone’s print window opens each time.
+            </Text>
+            <TextInput
+              mode="outlined"
+              label="Printer’s address"
+              placeholder="192.168.1.20"
+              value={address}
+              onChangeText={setAddress}
+              keyboardType="url"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <HelperText type="info" padding="none">
+              The printer shows it under its Wi-Fi or network settings, or on the network page it prints. Ask whoever looks after
+              the Wi-Fi router to reserve that address for the printer, so it stays the same.
+            </HelperText>
+          </>
+        )}
+        {note && (
+          <Text variant="bodyMedium" style={{ color: note.error ? theme.colors.error : theme.colors.onSurface }}>
+            {note.text}
           </Text>
         )}
-        {error && <Text variant="bodySmall">{error}</Text>}
       </Card.Content>
       <Card.Actions>
-        {printer && (
-          <Button
-            onPress={run(async () => {
-              await forgetPrinter();
-              setPrinter(null);
-            })}>
-            Forget
-          </Button>
-        )}
+        {forget}
         {canChoosePrinter && (
-          <Button mode={printer ? 'outlined' : 'contained'} icon="printer-search" onPress={run(async () => setPrinter(await choosePrinter()))}>
+          <Button mode={printer ? 'outlined' : 'contained'} icon="printer-search" disabled={busy} onPress={run(async () => setPrinter(await choosePrinter()))}>
             {printer ? 'Change printer' : 'Choose printer'}
           </Button>
         )}
-        <Button mode={canChoosePrinter && !printer ? 'outlined' : 'contained'} icon="printer" onPress={run(() => printSheet(testSheet))}>
-          Test page
-        </Button>
+        {canFindPrinter && !printer && (
+          <Button
+            mode="contained"
+            icon="printer-search"
+            loading={busy}
+            disabled={busy || !address.trim()}
+            onPress={run(async () => {
+              const found = await findPrinter(address);
+              setPrinter(found);
+              return `Found ${found.name} (${found.state}). Print a test page to check.`;
+            })}>
+            Find printer
+          </Button>
+        )}
+        {(printer || !canChoosePrinter) && testPage}
       </Card.Actions>
     </Card>
   );

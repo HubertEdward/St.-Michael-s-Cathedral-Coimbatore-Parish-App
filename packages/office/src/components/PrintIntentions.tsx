@@ -9,7 +9,7 @@ import { intentionsSheet, type MassToPrint } from '../printing/sheet';
 export function PrintIntentions({ masses, label = 'Print', mode = 'contained' }: { masses: MassToPrint[]; label?: string; mode?: 'contained' | 'contained-tonal' }) {
   const theme = useTheme();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [note, setNote] = useState<{ text: string; error?: boolean }>();
   if (masses.length === 0) return null;
   return (
     <View style={{ gap: 4, alignItems: 'flex-start' }}>
@@ -20,20 +20,21 @@ export function PrintIntentions({ masses, label = 'Print', mode = 'contained' }:
         disabled={busy}
         onPress={async () => {
           setBusy(true);
-          setError(undefined);
+          setNote(undefined);
           try {
-            await printSheet(intentionsSheet(masses));
+            const result = await printSheet(intentionsSheet(masses), `Mass intentions ${masses[0].date}`);
+            if (result) setNote({ text: result });
           } catch (e) {
-            setError(e instanceof Error ? e.message : String(e));
+            setNote({ text: e instanceof Error ? e.message : String(e), error: true });
           } finally {
             setBusy(false);
           }
         }}>
         {label}
       </Button>
-      {error && (
-        <Text variant="bodySmall" style={{ color: theme.colors.error }}>
-          {error}
+      {note && (
+        <Text variant="bodySmall" style={{ color: note.error ? theme.colors.error : theme.colors.onSurfaceVariant }}>
+          {note.text}
         </Text>
       )}
     </View>
